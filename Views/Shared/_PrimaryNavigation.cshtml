@@ -1,0 +1,28 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<header class="site-header">
+    <nav class="navbar navbar-expand-xl" aria-label="Main navigation">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index" aria-label="Janma Sewa home">
+                <span class="brand-mark" aria-hidden="true"><i class="bi bi-flower1"></i></span>
+                <span class="brand-name">Janma <strong>Sewa</strong><small>Birth Registration Services</small></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle main navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse" id="mainNavigation">
+                <ul class="navbar-nav ms-auto align-items-xl-center">
+                    <li class="nav-item"><a class="nav-link @(currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index" aria-current="@(currentAction == "Index" ? "page" : null)">Home</a></li>
+                    <li class="nav-item"><a class="nav-link @(currentAction == "Services" ? "active" : "")" asp-controller="Home" asp-action="Services" aria-current="@(currentAction == "Services" ? "page" : null)">Services</a></li>
+                    <li class="nav-item"><a class="nav-link @(currentAction == "HowItWorks" ? "active" : "")" asp-controller="Home" asp-action="HowItWorks" aria-current="@(currentAction == "HowItWorks" ? "page" : null)">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services" asp-fragment="application-tracking">Track Application</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services" asp-fragment="certificate-verification">Verify Certificate</a></li>
+                    <li class="nav-item nav-account"><span class="nav-link disabled" aria-disabled="true" title="Accounts are not available in this educational demo">Login</span></li>
+                    <li class="nav-item"><span class="btn btn-sm btn-outline-secondary disabled register-disabled" aria-disabled="true" title="Accounts are not available in this educational demo">Register</span></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

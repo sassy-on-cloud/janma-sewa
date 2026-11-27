@@ -1,0 +1,40 @@
+<footer class="site-footer">
+    <div class="container-xl py-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <a class="footer-brand d-inline-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"><i class="bi bi-flower1"></i></span>
+                    <span>Janma <strong>Sewa</strong></span>
+                </a>
+                <p class="footer-copy mt-3 mb-0">A college project exploring a simpler digital birth registration service journey.</p>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h2 class="footer-heading">About</h2>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="About">About the project</a></li>
+                    <li><a asp-controller="Home" asp-action="HowItWorks">How it works</a></li>
+                    <li><a asp-controller="Home" asp-action="Privacy">Privacy policy</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h2 class="footer-heading">Services</h2>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="Services">Service overview</a></li>
+                    <li><a asp-controller="Home" asp-action="FAQ">Frequently asked questions</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact">Help and contact</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h2 class="footer-heading">Educational demo disclaimer</h2>
+                <p class="footer-copy">This is not an official government website. It is not connected to a municipality and cannot accept applications or issue certificates.</p>
+                <a class="footer-accessibility" asp-controller="Home" asp-action="About" asp-fragment="accessibility">
+                    <i class="bi bi-universal-access" aria-hidden="true"></i> Accessibility information
+                </a>
+            </div>
+        </div>
+        <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2 mt-4 pt-3">
+            <span>&copy; @DateTime.Now.Year Janma Sewa · Educational project</span>
+            <span>Illustrative content only. Please do not enter personal information.</span>
+        </div>
+    </div>
+</footer>

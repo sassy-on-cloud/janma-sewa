@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Frequently Asked Questions";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">HELP &amp; GUIDANCE</span>
+        <h1 class="page-title mt-2">Frequently asked questions</h1>
+        <p class="page-lead mb-0">Answers about the Janma Sewa educational demonstration.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="content-panel">
+            <div class="accordion faq-accordion" id="faqPageAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqPageHeadingOne"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqPageOne" aria-expanded="true" aria-controls="faqPageOne">Is Janma Sewa an official government service?</button></h2>
+                    <div id="faqPageOne" class="accordion-collapse collapse show" aria-labelledby="faqPageHeadingOne" data-bs-parent="#faqPageAccordion"><div class="accordion-body">No. It is a college project and is not operated by or affiliated with a government body or municipality.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqPageHeadingTwo"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqPageTwo" aria-expanded="false" aria-controls="faqPageTwo">Can I submit an application or check its status?</button></h2>
+                    <div id="faqPageTwo" class="accordion-collapse collapse" aria-labelledby="faqPageHeadingTwo" data-bs-parent="#faqPageAccordion"><div class="accordion-body">No. Application submission, tracking, account access, and certificate services are not implemented in this phase.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqPageHeadingThree"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqPageThree" aria-expanded="false" aria-controls="faqPageThree">Are the listed documents and process steps official?</button></h2>
+                    <div id="faqPageThree" class="accordion-collapse collapse" aria-labelledby="faqPageHeadingThree" data-bs-parent="#faqPageAccordion"><div class="accordion-body">No. All examples are illustrative. Ask the relevant official ward office for current requirements and procedures.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqPageHeadingFour"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqPageFour" aria-expanded="false" aria-controls="faqPageFour">Should I enter personal information on this site?</button></h2>
+                    <div id="faqPageFour" class="accordion-collapse collapse" aria-labelledby="faqPageHeadingFour" data-bs-parent="#faqPageAccordion"><div class="accordion-body">No. Do not enter real names, dates of birth, identity details, contact information, or upload documents to this demonstration.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faqPageHeadingFive"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqPageFive" aria-expanded="false" aria-controls="faqPageFive">Who can I contact about the project?</button></h2>
+                    <div id="faqPageFive" class="accordion-collapse collapse" aria-labelledby="faqPageHeadingFive" data-bs-parent="#faqPageAccordion"><div class="accordion-body">Use the clearly fictional demonstration details on the <a asp-controller="Home" asp-action="Contact">Contact page</a>. They are not government support contacts.</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
