@@ -17,7 +17,19 @@
     <partial name="_PrimaryNavigation" />
     <main>
         <div id="main-content">
-            @RenderBody()
+            @if (ViewData["ShowCitizenSidebar"] is true)
+            {
+                <div class="citizen-shell">
+                    <partial name="_CitizenSidebar" />
+                    <div class="citizen-content">
+                        @RenderBody()
+                    </div>
+                </div>
+            }
+            else
+            {
+                @RenderBody()
+            }
         </div>
     </main>
 

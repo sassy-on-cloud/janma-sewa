@@ -1,6 +1,13 @@
 @model BirthApplication
 @{
     ViewData["Title"] = "Application details";
+    var lastUpdated = Model.StatusHistory.Count == 0
+        ? Model.CreatedAtUtc
+        : Model.StatusHistory.Max(history => history.ChangedAtUtc);
+    var officialRemarks = Model.StatusHistory
+        .Where(history => history.ChangedByUserId != Model.CitizenId && !string.IsNullOrWhiteSpace(history.Note))
+        .OrderByDescending(history => history.ChangedAtUtc)
+        .ToList();
 }
 
 <section class="page-hero">
@@ -17,8 +24,13 @@
             <partial name="_ApplicationProgress" model="3" />
         }
         <div class="application-details-heading">
-            <div><span class="section-kicker">REFERENCE</span><h2 class="h4 mt-1 mb-0">@(Model.ReferenceNumber ?? "Draft application")</h2></div>
-            <span class="application-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+            <div>
+                <span class="section-kicker">APPLICATION NUMBER</span>
+                <h2 class="h4 mt-1 mb-1">@(Model.ReferenceNumber ?? "Draft application")</h2>
+                <span class="small text-secondary">Submitted: @(Model.SubmittedAtUtc?.ToLocalTime().ToString("d MMM yyyy, h:mm tt") ?? "Not submitted")</span>
+                <span class="small text-secondary d-block">Last updated: @lastUpdated.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</span>
+            </div>
+            <span class="application-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status.ToDisplayName()</span>
         </div>
         <div class="content-panel mt-4">
             <h2 class="h5">Child information</h2>
@@ -30,13 +42,27 @@
                 <dt>Place of birth</dt><dd>@Model.PlaceOfBirth</dd>
                 <dt>Health institution</dt><dd>@(Model.HealthInstitutionName ?? "Not provided")</dd>
             </dl>
-            <h2 class="h5 mt-4">Parents and applicant</h2>
+            <h2 class="h5 mt-4">Father's information</h2>
             <dl class="review-grid">
-                <dt>Father</dt><dd>@Model.FatherFullName</dd>
-                <dt>Mother</dt><dd>@Model.MotherFullName</dd>
-                <dt>Municipality and ward</dt><dd>@Model.Municipality, Ward @Model.WardNumber</dd>
+                <dt>Full name</dt><dd>@Model.FatherFullName</dd>
+                <dt>Citizenship number</dt><dd>@Model.FatherCitizenshipNumber</dd>
+                <dt>Phone number</dt><dd>@Model.FatherPhoneNumber</dd>
+                <dt>Permanent address</dt><dd>@Model.FatherPermanentAddress</dd>
+            </dl>
+            <h2 class="h5 mt-4">Mother's information</h2>
+            <dl class="review-grid">
+                <dt>Full name</dt><dd>@Model.MotherFullName</dd>
+                <dt>Citizenship number</dt><dd>@Model.MotherCitizenshipNumber</dd>
+                <dt>Phone number</dt><dd>@Model.MotherPhoneNumber</dd>
+                <dt>Permanent address</dt><dd>@Model.MotherPermanentAddress</dd>
+            </dl>
+            <h2 class="h5 mt-4">Registration information</h2>
+            <dl class="review-grid">
+                <dt>Municipality</dt><dd>@Model.Municipality</dd>
+                <dt>Ward number</dt><dd>@Model.WardNumber</dd>
                 <dt>Applicant relationship</dt><dd>@Model.ApplicantRelationship</dd>
-                <dt>Applicant contact</dt><dd>@Model.ApplicantPhoneNumber · @Model.ApplicantEmail</dd>
+                <dt>Applicant phone</dt><dd>@Model.ApplicantPhoneNumber</dd>
+                <dt>Applicant email</dt><dd>@Model.ApplicantEmail</dd>
                 <dt>Current address</dt><dd>@Model.CurrentAddress</dd>
             </dl>
             <h2 class="h5 mt-4">Supporting documents</h2>
@@ -57,16 +83,46 @@
         <div class="content-panel mt-4">
             <h2 class="h5">Status history</h2>
             <ol class="status-history-list">
-                @foreach (var history in Model.StatusHistory.OrderByDescending(history => history.ChangedAtUtc))
+                @foreach (var history in Model.StatusHistory.OrderBy(history => history.ChangedAtUtc))
                 {
-                    <li><span class="status-history-dot"></span><div><strong>@history.Status</strong><time datetime="@history.ChangedAtUtc.ToString("O")">@history.ChangedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time></div></li>
+                    <li>
+                        <span class="status-history-dot"></span>
+                        <div>
+                            <strong>@history.Status.ToDisplayName()</strong>
+                            <time datetime="@history.ChangedAtUtc.ToString("O")">@history.ChangedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time>
+                            @if (!string.IsNullOrWhiteSpace(history.Note))
+                            {
+                                <span class="status-history-note">@history.Note</span>
+                            }
+                        </div>
+                    </li>
                 }
             </ol>
         </div>
-        @if (Model.Status == ApplicationStatus.Draft)
+        <div class="content-panel mt-4">
+            <h2 class="h5">Official remarks</h2>
+            @if (officialRemarks.Count == 0)
+            {
+                <p class="text-secondary mb-0">No official remarks have been recorded.</p>
+            }
+            else
+            {
+                <ul class="official-remarks-list">
+                    @foreach (var remark in officialRemarks)
+                    {
+                        <li><strong>@remark.Status.ToDisplayName()</strong><p class="mb-1">@remark.Note</p><time datetime="@remark.ChangedAtUtc.ToString("O")">@remark.ChangedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time></li>
+                    }
+                </ul>
+            }
+        </div>
+        @if (Model.Status is ApplicationStatus.Draft or ApplicationStatus.CorrectionRequired)
         {
-            <div class="alert alert-info mt-4" role="note">This draft has not been submitted. Continue to review it before submission.</div>
-            <a class="btn btn-primary" asp-action="Review" asp-route-id="@Model.Id">Continue to review</a>
+            <div class="alert alert-info mt-4" role="note">
+                @(Model.Status == ApplicationStatus.Draft
+                    ? "This draft has not been submitted."
+                    : "A correction was requested. Update the application and resubmit it.")
+            </div>
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit application</a>
         }
         <a class="btn btn-outline-secondary mt-4" asp-action="Index">Back to my applications</a>
     </div>

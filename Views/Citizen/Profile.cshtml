@@ -1,0 +1,27 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">CITIZEN AREA</span>
+        <h1 class="page-title mt-2">Profile</h1>
+        <p class="page-lead mb-0">Account details for your Janma Sewa demonstration profile.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note">This is an educational demo. Do not use real identity or contact information.</div>
+        <div class="content-panel profile-card">
+            <span class="card-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+            <h2 class="h5 mt-3">Account information</h2>
+            <dl class="review-grid mt-4">
+                <dt>Full name</dt><dd>@Model.FullName</dd>
+                <dt>Email</dt><dd>@Model.Email</dd>
+                <dt>Phone number</dt><dd>@(Model.PhoneNumber ?? "Not provided")</dd>
+            </dl>
+            <p class="upload-hint mb-0">Profile changes are not available in this demo.</p>
+        </div>
+    </div>
+</section>

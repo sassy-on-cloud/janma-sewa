@@ -1,0 +1,95 @@
+@model ApplicationTrackingViewModel
+@{
+    ViewData["Title"] = "Track an application";
+    var application = Model.Application;
+    var lastUpdated = application is null
+        ? (DateTime?)null
+        : application.StatusHistory.Count == 0
+            ? application.CreatedAtUtc
+            : application.StatusHistory.Max(history => history.ChangedAtUtc);
+    var officialRemarks = application?.StatusHistory
+        .Where(history => history.ChangedByUserId != application.CitizenId && !string.IsNullOrWhiteSpace(history.Note))
+        .OrderByDescending(history => history.ChangedAtUtc)
+        .ToList() ?? [];
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">APPLICATION TRACKING</span>
+        <h1 class="page-title mt-2">Track your application</h1>
+        <p class="page-lead mb-0">Use the reference number to view progress for an application linked to your account.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl tracking-page">
+        <div class="alert alert-warning" role="note">For privacy, only applications belonging to your signed-in account can be tracked.</div>
+        <form method="get" asp-action="Track" class="tracking-search-form content-panel">
+            <label asp-for="ReferenceNumber" class="form-label">Application reference number</label>
+            <div class="input-group">
+                <input asp-for="ReferenceNumber" class="form-control" placeholder="For example, JS-20261202-..." autocomplete="off" />
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Track</button>
+            </div>
+        </form>
+
+        @if (Model.SearchPerformed && application is null)
+        {
+            <div class="alert alert-info mt-4" role="status">No application with that reference number was found in your account.</div>
+        }
+        else if (application is not null)
+        {
+            <article class="tracking-result content-panel mt-4">
+                <div class="application-details-heading">
+                    <div><span class="section-kicker">APPLICATION NUMBER</span><h2 class="h4 mt-1 mb-1">@application.ReferenceNumber</h2></div>
+                    <span class="application-status status-@application.Status.ToString().ToLowerInvariant()">@application.Status.ToDisplayName()</span>
+                </div>
+                <dl class="tracking-summary review-grid mt-4">
+                    <dt>Child's name</dt><dd>@application.ChildFullName</dd>
+                    <dt>Submission date</dt><dd>@(application.SubmittedAtUtc?.ToLocalTime().ToString("d MMM yyyy, h:mm tt") ?? "Not submitted")</dd>
+                    <dt>Current status</dt><dd>@application.Status.ToDisplayName()</dd>
+                    <dt>Last updated</dt><dd>@lastUpdated?.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</dd>
+                </dl>
+
+                <h3 class="h5 mt-5">Status timeline</h3>
+                @if (application.StatusHistory.Count == 0)
+                {
+                    <p class="text-secondary">No status updates have been recorded yet.</p>
+                }
+                else
+                {
+                    <ol class="status-history-list tracking-timeline">
+                    @foreach (var history in application.StatusHistory.OrderBy(history => history.ChangedAtUtc))
+                    {
+                        <li>
+                            <span class="status-history-dot"></span>
+                            <div>
+                                <strong>@history.Status.ToDisplayName()</strong>
+                                <time datetime="@history.ChangedAtUtc.ToString("O")">@history.ChangedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time>
+                                @if (!string.IsNullOrWhiteSpace(history.Note))
+                                {
+                                    <span class="status-history-note">@history.Note</span>
+                                }
+                            </div>
+                        </li>
+                    }
+                    </ol>
+                }
+
+                <h3 class="h5 mt-4">Official remarks</h3>
+                @if (officialRemarks.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No official remarks have been recorded.</p>
+                }
+                else
+                {
+                    <ul class="official-remarks-list">
+                    @foreach (var remark in officialRemarks)
+                    {
+                        <li><strong>@remark.Status.ToDisplayName()</strong><p class="mb-1">@remark.Note</p><time datetime="@remark.ChangedAtUtc.ToString("O")">@remark.ChangedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time></li>
+                    }
+                    </ul>
+                }
+                <a class="btn btn-outline-primary mt-4" asp-action="Details" asp-route-id="@application.Id">View application details</a>
+            </article>
+        }
+    </div>
+</section>

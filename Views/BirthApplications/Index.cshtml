@@ -1,4 +1,4 @@
-@model IReadOnlyList<BirthApplication>
+@model MyApplicationsViewModel
 @{
     ViewData["Title"] = "My birth applications";
 }
@@ -7,22 +7,52 @@
     <div class="container-xl py-5">
         <span class="section-kicker">CITIZEN AREA</span>
         <h1 class="page-title mt-2">My birth applications</h1>
-        <p class="page-lead mb-0">Start a new application or view the applications associated with your account.</p>
+        <p class="page-lead mb-0">Search and review the applications associated with your account.</p>
     </div>
 </section>
 <section class="section-space">
     <div class="container-xl">
         <div class="alert alert-warning" role="note"><strong>Educational demo:</strong> Use fictional information only. The sample process does not replace official registration with your ward office.</div>
-        <div class="d-flex justify-content-end mb-4">
+        <div class="application-list-toolbar">
+            <form method="get" asp-action="Index" class="application-filter-form">
+                <div>
+                    <label class="form-label" for="application-search">Search</label>
+                    <input id="application-search" name="search" value="@Model.Search" class="form-control" placeholder="Reference number or child's name" />
+                </div>
+                <div>
+                    <label class="form-label" for="application-status">Status</label>
+                    <select id="application-status" name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        @foreach (var status in Enum.GetValues<ApplicationStatus>())
+                        {
+                            if (Model.Status == status)
+                            {
+                                <option value="@status" selected>@status.ToDisplayName()</option>
+                            }
+                            else
+                            {
+                                <option value="@status">@status.ToDisplayName()</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="application-filter-actions">
+                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Apply filters</button>
+                    <a class="btn btn-link" asp-action="Index">Clear</a>
+                </div>
+            </form>
             <a class="btn btn-primary" asp-action="Create"><i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>New application</a>
         </div>
-        @if (Model.Count == 0)
+        @if (Model.Applications.Count == 0)
         {
             <div class="content-panel text-center py-5">
                 <span class="card-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></span>
-                <h2 class="h5 mt-3">No applications yet</h2>
-                <p class="text-secondary">Your applications will appear here after you begin the form.</p>
-                <a class="btn btn-outline-primary" asp-action="Create">Start an application</a>
+                <h2 class="h5 mt-3">@(Model.Search is null && Model.Status is null ? "No applications yet" : "No matching applications")</h2>
+                <p class="text-secondary">@(Model.Search is null && Model.Status is null ? "Your applications will appear here after you begin the form." : "Try changing the search text or status filter.")</p>
+                @if (Model.Search is null && Model.Status is null)
+                {
+                    <a class="btn btn-outline-primary" asp-action="Create">Start an application</a>
+                }
             </div>
         }
         else
@@ -31,27 +61,42 @@
                 <table class="table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">Reference</th>
-                            <th scope="col">Child</th>
-                            <th scope="col">Created</th>
-                            <th scope="col">Status</th>
-                            <th scope="col"><span class="visually-hidden">View details</span></th>
+                            <th scope="col">Application number</th>
+                            <th scope="col">Child's name</th>
+                            <th scope="col">Submission date</th>
+                            <th scope="col">Current status</th>
+                            <th scope="col">Last updated</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var application in Model)
-                        {
-                            <tr>
-                                <td>@(application.ReferenceNumber ?? "Draft")</td>
-                                <td>@application.ChildFullName</td>
-                                <td>@application.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
-                                <td><span class="application-status status-@application.Status.ToString().ToLowerInvariant()">@application.Status</span></td>
-                                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@application.Id">View</a></td>
-                            </tr>
-                        }
+                    @foreach (var application in Model.Applications)
+                    {
+                        <tr>
+                            <td class="application-reference-cell">@(application.ReferenceNumber ?? "Draft")</td>
+                            <td>@application.ChildFullName</td>
+                            <td>@(application.SubmittedAtUtc?.ToLocalTime().ToString("d MMM yyyy") ?? "Not submitted")</td>
+                            <td><span class="application-status status-@application.Status.ToString().ToLowerInvariant()">@application.Status.ToDisplayName()</span></td>
+                            <td>@application.LastUpdatedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@application.Id">View details</a></td>
+                        </tr>
+                    }
                     </tbody>
                 </table>
             </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-4" aria-label="Application pages">
+                    <ul class="pagination justify-content-center">
+                        @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-page="@pageNumber" aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
         }
     </div>
 </section>

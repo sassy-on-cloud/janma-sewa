@@ -7,13 +7,24 @@
     <div class="container-xl py-5">
         <span class="section-kicker">FINAL REVIEW</span>
         <h1 class="page-title mt-2">Review your application</h1>
-        <p class="page-lead mb-0">Check the information below. Submission records this application as Submitted.</p>
+        <p class="page-lead mb-0">Check the information below. Confirming submits this application to the demonstration workflow.</p>
     </div>
 </section>
 <section class="section-space application-section">
     <div class="container-xl">
         <partial name="_ApplicationProgress" model="2" />
         <div class="alert alert-warning" role="note">This educational demo stores the information in its local SQLite database. Do not use real citizen details or documents.</div>
+        @if (Model.Status == ApplicationStatus.CorrectionRequired)
+        {
+            var officialRemark = Model.StatusHistory
+                .Where(history => history.ChangedByUserId != Model.CitizenId && !string.IsNullOrWhiteSpace(history.Note))
+                .OrderByDescending(history => history.ChangedAtUtc)
+                .FirstOrDefault();
+            <div class="alert alert-info" role="note">
+                <strong>Correction requested.</strong>
+                @(officialRemark?.Note ?? "Please review your application details before resubmitting.")
+            </div>
+        }
         <section class="application-card">
             <div class="application-card-heading"><span>01</span><div><h2>Child information</h2></div></div>
             <dl class="review-grid">
@@ -70,10 +81,12 @@
                 </ul>
             }
         </section>
-        <form asp-action="Submit" asp-route-id="@Model.Id" method="post" class="d-flex flex-column flex-sm-row justify-content-between gap-3">
-            <a class="btn btn-outline-secondary" asp-action="Index">Save as draft and return</a>
-            <button type="submit" class="btn btn-primary">Confirm and submit application</button>
-        </form>
+        <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit application</a>
+            <form asp-action="Submit" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-primary">@(Model.Status == ApplicationStatus.CorrectionRequired ? "Resubmit application" : "Confirm and submit application")</button>
+            </form>
+        </div>
         <p class="small text-secondary mt-3 mb-0">The information shown is stored in this educational demo. Submission does not register a birth with a government office.</p>
     </div>
 </section>

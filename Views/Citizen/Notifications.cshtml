@@ -1,0 +1,51 @@
+@model IReadOnlyList<CitizenNotification>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">CITIZEN AREA</span>
+        <h1 class="page-title mt-2">Notifications</h1>
+        <p class="page-lead mb-0">Updates about the demonstration applications connected to your account.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note">Notifications are in-app only. This demonstration does not send email or text messages.</div>
+        @if (Model.Count == 0)
+        {
+            <div class="content-panel text-center py-5">
+                <span class="card-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+                <h2 class="h5 mt-3">No notifications yet</h2>
+                <p class="text-secondary mb-0">Application updates will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="notification-list">
+            @foreach (var notification in Model)
+            {
+                <article class="notification-card @(notification.ReadAtUtc is null ? "is-unread" : "")">
+                    <div class="notification-icon" aria-hidden="true"><i class="bi bi-@(notification.ReadAtUtc is null ? "bell-fill" : "bell")"></i></div>
+                    <div class="notification-content">
+                        <div class="notification-heading"><h2 class="h6 mb-0">@notification.Title</h2>@if (notification.ReadAtUtc is null){<span class="notification-unread-label">New</span>}</div>
+                        <p class="mb-2">@notification.Message</p>
+                        <time datetime="@notification.CreatedAtUtc.ToString("O")">@notification.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time>
+                        <div class="notification-actions">
+                            <a class="text-link" asp-controller="BirthApplications" asp-action="Details" asp-route-id="@notification.BirthApplicationId">View application</a>
+                            @if (notification.ReadAtUtc is null)
+                            {
+                                <form asp-action="MarkNotificationRead" method="post">
+                                    <input type="hidden" name="id" value="@notification.Id" />
+                                    <button class="btn btn-link btn-sm" type="submit">Mark as read</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+            </div>
+        }
+    </div>
+</section>

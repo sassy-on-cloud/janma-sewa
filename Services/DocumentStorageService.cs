@@ -81,6 +81,7 @@ public class DocumentStorageService(
 
         var directory = GetApplicationDirectory(applicationId);
         var storedDocuments = new List<UploadedDocument>();
+        var storedFileNames = new List<string>();
         try
         {
             Directory.CreateDirectory(directory);
@@ -90,6 +91,7 @@ public class DocumentStorageService(
                 var extension = Path.GetExtension(item.File.FileName).ToLowerInvariant();
                 var storedFileName = $"{Guid.NewGuid():N}{extension}";
                 var fullPath = Path.Combine(directory, storedFileName);
+                storedFileNames.Add(storedFileName);
 
                 await using var destination = new FileStream(
                     fullPath,
@@ -116,8 +118,44 @@ public class DocumentStorageService(
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            TryDeleteApplicationFiles(applicationId);
+            TryDeleteStoredFiles(applicationId, storedFileNames);
             throw;
+        }
+    }
+
+    public bool HasSelectedFiles(BirthApplicationFormViewModel model)
+    {
+        return GetFiles(model).Any();
+    }
+
+    public void TryDeleteStoredFiles(Guid applicationId, IEnumerable<string> storedFileNames)
+    {
+        var directory = GetApplicationDirectory(applicationId);
+        foreach (var storedFileName in storedFileNames)
+        {
+            if (!IsGeneratedFileName(storedFileName))
+            {
+                logger.LogWarning(
+                    "Skipped deletion of an invalid stored document name for application {ApplicationId}.",
+                    applicationId);
+                continue;
+            }
+
+            try
+            {
+                var path = Path.Combine(directory, storedFileName);
+                if (System.IO.File.Exists(path))
+                {
+                    System.IO.File.Delete(path);
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(
+                    exception,
+                    "Could not remove a private document for application {ApplicationId}.",
+                    applicationId);
+            }
         }
     }
 
@@ -148,6 +186,13 @@ public class DocumentStorageService(
             "PrivateUploads",
             "BirthApplications",
             applicationId.ToString("N"));
+    }
+
+    private static bool IsGeneratedFileName(string fileName)
+    {
+        return Guid.TryParseExact(Path.GetFileNameWithoutExtension(fileName), "N", out _)
+            && Path.GetFileName(fileName) == fileName
+            && ContentTypes.ContainsKey(Path.GetExtension(fileName));
     }
 
     private static IEnumerable<(IFormFile File, string FieldName, SupportingDocumentType DocumentType)> GetFiles(

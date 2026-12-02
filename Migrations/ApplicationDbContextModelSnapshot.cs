@@ -243,6 +243,47 @@ namespace JanmaSewa.Migrations
                     b.ToTable("BirthApplications");
                 });
 
+            modelBuilder.Entity("JanmaSewa.Models.CitizenNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("BirthApplicationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CitizenId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BirthApplicationId");
+
+                    b.HasIndex("CitizenId", "CreatedAtUtc");
+
+                    b.ToTable("CitizenNotifications");
+                });
+
             modelBuilder.Entity("JanmaSewa.Models.UploadedDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -436,6 +477,25 @@ namespace JanmaSewa.Migrations
                     b.Navigation("Citizen");
                 });
 
+            modelBuilder.Entity("JanmaSewa.Models.CitizenNotification", b =>
+                {
+                    b.HasOne("JanmaSewa.Models.BirthApplication", "BirthApplication")
+                        .WithMany()
+                        .HasForeignKey("BirthApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JanmaSewa.Models.ApplicationUser", "Citizen")
+                        .WithMany("Notifications")
+                        .HasForeignKey("CitizenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BirthApplication");
+
+                    b.Navigation("Citizen");
+                });
+
             modelBuilder.Entity("JanmaSewa.Models.UploadedDocument", b =>
                 {
                     b.HasOne("JanmaSewa.Models.BirthApplication", "BirthApplication")
@@ -501,6 +561,8 @@ namespace JanmaSewa.Migrations
             modelBuilder.Entity("JanmaSewa.Models.ApplicationUser", b =>
                 {
                     b.Navigation("BirthApplications");
+
+                    b.Navigation("Notifications");
                 });
 
             modelBuilder.Entity("JanmaSewa.Models.BirthApplication", b =>

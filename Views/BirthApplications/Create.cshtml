@@ -1,13 +1,17 @@
 @model BirthApplicationFormViewModel
 @{
-    ViewData["Title"] = "New birth application";
+    var title = ViewData["ApplicationFormTitle"]?.ToString() ?? "New birth application";
+    var formAction = ViewData["FormAction"]?.ToString() ?? "Create";
+    var applicationId = ViewData["ApplicationId"];
+    var existingDocuments = ViewData["ExistingDocuments"] as IReadOnlyList<UploadedDocument> ?? [];
+    ViewData["Title"] = title;
 }
 
 <section class="page-hero">
     <div class="container-xl py-5">
         <span class="section-kicker">CITIZEN AREA</span>
-        <h1 class="page-title mt-2">New birth registration application</h1>
-        <p class="page-lead mb-0">Enter the demonstration details below, then review them before final submission.</p>
+        <h1 class="page-title mt-2">@title</h1>
+        <p class="page-lead mb-0">Enter fictional demonstration details, then review them before final submission.</p>
     </div>
 </section>
 <section class="section-space application-section">
@@ -16,7 +20,7 @@
         <div class="alert alert-warning" role="note">
             <strong>Educational simulation only.</strong> Use fictional information and sample documents. Do not upload real citizenship or birth records.
         </div>
-        <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <form asp-action="@formAction" asp-route-id="@applicationId" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <section class="application-card" aria-labelledby="child-section">
                 <div class="application-card-heading"><span>01</span><div><h2 id="child-section">Child information</h2><p>Enter the child's birth details.</p></div></div>
@@ -110,6 +114,19 @@
 
             <section class="application-card" aria-labelledby="documents-section">
                 <div class="application-card-heading"><span>05</span><div><h2 id="documents-section">Supporting documents</h2><p>Uploads are optional in this demo; confirm official requirements with your ward office.</p></div></div>
+                @if (existingDocuments.Count > 0)
+                {
+                    <div class="existing-documents mb-3">
+                        <h3 class="h6">Currently attached documents</h3>
+                        <ul class="document-review-list">
+                            @foreach (var document in existingDocuments.OrderBy(document => document.DocumentType))
+                            {
+                                <li><i class="bi bi-file-earmark-check" aria-hidden="true"></i><span>@document.DocumentType</span><small>@((document.FileSizeBytes / 1024d).ToString("N0")) KB</small></li>
+                            }
+                        </ul>
+                        <p class="upload-hint mb-0">Leave all file fields empty to keep these documents. Selecting any new files replaces the attached set.</p>
+                    </div>
+                }
                 <div class="row g-3">
                     <div class="col-md-6"><label asp-for="HospitalBirthReport" class="form-label"></label><input asp-for="HospitalBirthReport" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span asp-validation-for="HospitalBirthReport" class="text-danger small"></span></div>
                     <div class="col-md-6"><label asp-for="FatherCitizenshipDocument" class="form-label"></label><input asp-for="FatherCitizenshipDocument" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span asp-validation-for="FatherCitizenshipDocument" class="text-danger small"></span></div>
@@ -121,7 +138,7 @@
 
             <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
                 <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
-                <button type="submit" class="btn btn-primary">Review application <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-primary">@(formAction == "Edit" ? "Save changes" : "Review application") <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
             </div>
         </form>
     </div>

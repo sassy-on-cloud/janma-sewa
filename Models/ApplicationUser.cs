@@ -11,4 +11,6 @@ public class ApplicationUser : IdentityUser
     public string FullName { get; set; } = string.Empty;
 
     public ICollection<BirthApplication> BirthApplications { get; set; } = new List<BirthApplication>();
+
+    public ICollection<CitizenNotification> Notifications { get; set; } = new List<CitizenNotification>();
 }

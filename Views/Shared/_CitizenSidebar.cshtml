@@ -1,0 +1,49 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var unreadCount = ViewData["UnreadNotifications"] is int count ? count : 0;
+    var applicationsActive = controller == "BirthApplications"
+        && action is "Index" or "Details";
+    var newApplicationActive = controller == "BirthApplications"
+        && action is "Create" or "Edit" or "Review";
+}
+
+<aside class="citizen-sidebar" aria-label="Citizen area navigation">
+    <span class="citizen-sidebar-kicker">CITIZEN AREA</span>
+    <nav>
+        <a class="citizen-sidebar-link @(controller == "Citizen" && action == "Index" ? "is-active" : "")"
+           asp-controller="Citizen" asp-action="Index">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span>
+        </a>
+        <a class="citizen-sidebar-link @(newApplicationActive ? "is-active" : "")"
+           asp-controller="BirthApplications" asp-action="Create">
+            <i class="bi bi-file-earmark-plus" aria-hidden="true"></i><span>New Application</span>
+        </a>
+        <a class="citizen-sidebar-link @(applicationsActive ? "is-active" : "")"
+           asp-controller="BirthApplications" asp-action="Index">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i><span>My Applications</span>
+        </a>
+        <a class="citizen-sidebar-link @(controller == "BirthApplications" && action == "Track" ? "is-active" : "")"
+           asp-controller="BirthApplications" asp-action="Track">
+            <i class="bi bi-search" aria-hidden="true"></i><span>Track Application</span>
+        </a>
+        <a class="citizen-sidebar-link @(controller == "Citizen" && action == "Notifications" ? "is-active" : "")"
+           asp-controller="Citizen" asp-action="Notifications">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span>Notifications</span>
+            @if (unreadCount > 0)
+            {
+                <span class="citizen-sidebar-badge" aria-label="@unreadCount unread">@unreadCount</span>
+            }
+        </a>
+        <a class="citizen-sidebar-link @(controller == "Citizen" && action == "Profile" ? "is-active" : "")"
+           asp-controller="Citizen" asp-action="Profile">
+            <i class="bi bi-person-vcard" aria-hidden="true"></i><span>Profile</span>
+        </a>
+    </nav>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="citizen-sidebar-logout">
+        <button type="submit" class="citizen-sidebar-link">
+            <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Logout</span>
+        </button>
+    </form>
+</aside>

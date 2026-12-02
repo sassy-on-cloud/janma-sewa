@@ -11,6 +11,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<DocumentStorageService>();
+builder.Services.AddScoped<CitizenNotificationService>();
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {

@@ -13,15 +13,15 @@ Janma Sewa is an educational college project that demonstrates the foundation of
 ## Project structure
 
 - `Controllers` - MVC handlers for public pages, account access, applications, and role-protected dashboards.
-- `Models` - Identity user, application roles, birth applications, documents, and status history.
+- `Models` - Identity user, application roles, birth applications, documents, status history, and notifications.
 - `Data` - Identity/application EF Core database context and role/development-account seeding.
-- `Services` - Private supporting-document validation and storage outside `wwwroot`.
+- `Services` - Private supporting-document validation/storage and citizen notification creation.
 - `Migrations` - EF Core schema migration source files.
 - `Views` - Razor pages, account screens, role dashboards, and shared layout.
-- `ViewModels` - Validated account and birth-application form input.
+- `ViewModels` - Validated account/application input and citizen dashboard, list, and tracking data.
 - `wwwroot/css`, `wwwroot/js`, `wwwroot/images` - Static assets.
 
-Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Citizens can submit and view demonstration birth applications. Official ward review, certificate verification, and certificate issuance are not implemented.
+Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Citizens can submit, track, edit eligible, and view demonstration birth applications. Official ward review, certificate verification, and certificate issuance are not implemented.
 
 ## Run locally
 
@@ -56,7 +56,11 @@ Public registration always creates a Citizen account. Only an Administrator can 
 
 Only signed-in Citizens can create applications. Each application is associated with the current Identity user, and all list/detail queries are scoped to that user. New submissions are first stored as a Draft for review, then saved as Submitted with a unique demonstration reference after confirmation. The status history records the draft and submission events; approval and review workflows are not implemented.
 
+The citizen dashboard counts applications from SQLite. The applications list supports search, status filtering, and paging; tracking searches only records owned by the signed-in citizen. A citizen can edit only Draft and CorrectionRequired applications. Resubmission preserves the original reference number. Ownership is checked in controller queries for details, edits, tracking, and notifications.
+
 The form uses server-side required-field, email, phone, enum, ward number, and future birth-date validation. Optional uploads are limited to PDF/JPG/JPEG/PNG signatures, 5 MB per file, 20 MB total, and five additional files. Stored filenames are random server-generated values; the original upload name is not saved. Private files are placed under ignored `App_Data/PrivateUploads`, never beneath `wwwroot`. Demo account and application data are stored locally in SQLite. Do not use real identity or birth documents.
+
+In-app notifications are stored in SQLite and can be marked as read. Submitting or resubmitting an application creates a notification. The notification service includes messages for review, correction, approval, rejection, and certificate-issuance events so later authorized workflow actions can use the same path. Those official review and certificate actions are not implemented in this phase; no email or SMS is sent.
 
 ### Development administrator account
 

@@ -17,6 +17,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ApplicationStatusHistory> ApplicationStatusHistory => Set<ApplicationStatusHistory>();
 
+    public DbSet<CitizenNotification> CitizenNotifications => Set<CitizenNotification>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -48,5 +50,20 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(history => history.ChangedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<CitizenNotification>()
+            .HasIndex(notification => new { notification.CitizenId, notification.CreatedAtUtc });
+
+        builder.Entity<CitizenNotification>()
+            .HasOne(notification => notification.Citizen)
+            .WithMany(citizen => citizen.Notifications)
+            .HasForeignKey(notification => notification.CitizenId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<CitizenNotification>()
+            .HasOne(notification => notification.BirthApplication)
+            .WithMany()
+            .HasForeignKey(notification => notification.BirthApplicationId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
