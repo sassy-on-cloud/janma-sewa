@@ -6,19 +6,27 @@
     <div class="container-xl py-5">
         <span class="section-kicker">CITIZEN AREA</span>
         <h1 class="page-title mt-2">Citizen dashboard</h1>
-        <p class="page-lead mb-0">Your account is ready. Birth registration features are planned for a later phase and are not available in this demo.</p>
+        <p class="page-lead mb-0">Start a demonstration application and track the records associated with your citizen account.</p>
     </div>
 </section>
 <section class="section-space">
     <div class="container-xl">
-        <div class="alert alert-warning" role="note">Do not enter or share real personal information. This project does not accept or store birth applications.</div>
+        <div class="alert alert-warning" role="note">Educational demo only. Use fictional information and documents; this is not an official birth registration service.</div>
         <div class="row g-4 mt-2">
             <div class="col-md-6">
                 <article class="content-panel h-100">
                     <span class="card-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></span>
                     <h2 class="h5 mt-3">My applications</h2>
-                    <p class="text-secondary">Application records and status management are not available yet.</p>
-                    <a class="text-link" asp-action="Applications">View application information <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                    <p class="text-secondary">Review the applications saved to your account.</p>
+                    <a class="text-link" asp-controller="BirthApplications" asp-action="Index">View my applications <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                </article>
+            </div>
+            <div class="col-md-6">
+                <article class="content-panel h-100">
+                    <span class="card-icon"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i></span>
+                    <h2 class="h5 mt-3">Start an application</h2>
+                    <p class="text-secondary">Complete the form, review its summary, and submit a demo record.</p>
+                    <a class="text-link" asp-controller="BirthApplications" asp-action="Create">New birth application <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
                 </article>
             </div>
             <div class="col-md-6">

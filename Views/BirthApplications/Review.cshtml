@@ -1,0 +1,79 @@
+@model BirthApplication
+@{
+    ViewData["Title"] = "Review application";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">FINAL REVIEW</span>
+        <h1 class="page-title mt-2">Review your application</h1>
+        <p class="page-lead mb-0">Check the information below. Submission records this application as Submitted.</p>
+    </div>
+</section>
+<section class="section-space application-section">
+    <div class="container-xl">
+        <partial name="_ApplicationProgress" model="2" />
+        <div class="alert alert-warning" role="note">This educational demo stores the information in its local SQLite database. Do not use real citizen details or documents.</div>
+        <section class="application-card">
+            <div class="application-card-heading"><span>01</span><div><h2>Child information</h2></div></div>
+            <dl class="review-grid">
+                <dt>Child's full name</dt><dd>@Model.ChildFullName</dd>
+                <dt>Date of birth</dt><dd>@Model.DateOfBirth.ToString("d MMMM yyyy")</dd>
+                <dt>Gender</dt><dd>@Model.Gender</dd>
+                <dt>Birth type</dt><dd>@Model.BirthType</dd>
+                <dt>Place of birth</dt><dd>@Model.PlaceOfBirth</dd>
+                <dt>Health institution</dt><dd>@(Model.HealthInstitutionName ?? "Not provided")</dd>
+            </dl>
+        </section>
+        <section class="application-card">
+            <div class="application-card-heading"><span>02</span><div><h2>Father's information</h2></div></div>
+            <dl class="review-grid">
+                <dt>Full name</dt><dd>@Model.FatherFullName</dd>
+                <dt>Citizenship number</dt><dd>@Model.FatherCitizenshipNumber</dd>
+                <dt>Phone number</dt><dd>@Model.FatherPhoneNumber</dd>
+                <dt>Permanent address</dt><dd>@Model.FatherPermanentAddress</dd>
+            </dl>
+        </section>
+        <section class="application-card">
+            <div class="application-card-heading"><span>03</span><div><h2>Mother's information</h2></div></div>
+            <dl class="review-grid">
+                <dt>Full name</dt><dd>@Model.MotherFullName</dd>
+                <dt>Citizenship number</dt><dd>@Model.MotherCitizenshipNumber</dd>
+                <dt>Phone number</dt><dd>@Model.MotherPhoneNumber</dd>
+                <dt>Permanent address</dt><dd>@Model.MotherPermanentAddress</dd>
+            </dl>
+        </section>
+        <section class="application-card">
+            <div class="application-card-heading"><span>04</span><div><h2>Registration information</h2></div></div>
+            <dl class="review-grid">
+                <dt>Municipality</dt><dd>@Model.Municipality</dd>
+                <dt>Ward number</dt><dd>@Model.WardNumber</dd>
+                <dt>Applicant relationship</dt><dd>@Model.ApplicantRelationship</dd>
+                <dt>Contact phone</dt><dd>@Model.ApplicantPhoneNumber</dd>
+                <dt>Contact email</dt><dd>@Model.ApplicantEmail</dd>
+                <dt>Current address</dt><dd>@Model.CurrentAddress</dd>
+            </dl>
+        </section>
+        <section class="application-card">
+            <div class="application-card-heading"><span>05</span><div><h2>Supporting documents</h2></div></div>
+            @if (Model.UploadedDocuments.Count == 0)
+            {
+                <p class="text-secondary mb-0">No documents attached.</p>
+            }
+            else
+            {
+                <ul class="document-review-list">
+                    @foreach (var document in Model.UploadedDocuments.OrderBy(document => document.DocumentType))
+                    {
+                        <li><i class="bi bi-file-earmark-check" aria-hidden="true"></i><span>@document.DocumentType</span><small>@((document.FileSizeBytes / 1024d).ToString("N0")) KB</small></li>
+                    }
+                </ul>
+            }
+        </section>
+        <form asp-action="Submit" asp-route-id="@Model.Id" method="post" class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+            <a class="btn btn-outline-secondary" asp-action="Index">Save as draft and return</a>
+            <button type="submit" class="btn btn-primary">Confirm and submit application</button>
+        </form>
+        <p class="small text-secondary mt-3 mb-0">The information shown is stored in this educational demo. Submission does not register a birth with a government office.</p>
+    </div>
+</section>

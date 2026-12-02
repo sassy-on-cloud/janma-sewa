@@ -1,0 +1,73 @@
+@model BirthApplication
+@{
+    ViewData["Title"] = "Application details";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">CITIZEN AREA</span>
+        <h1 class="page-title mt-2">Application details</h1>
+        <p class="page-lead mb-0">Private details are visible only to the citizen account that owns this application.</p>
+    </div>
+</section>
+<section class="section-space application-section">
+    <div class="container-xl">
+        @if (Model.Status != ApplicationStatus.Draft)
+        {
+            <partial name="_ApplicationProgress" model="3" />
+        }
+        <div class="application-details-heading">
+            <div><span class="section-kicker">REFERENCE</span><h2 class="h4 mt-1 mb-0">@(Model.ReferenceNumber ?? "Draft application")</h2></div>
+            <span class="application-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+        </div>
+        <div class="content-panel mt-4">
+            <h2 class="h5">Child information</h2>
+            <dl class="review-grid">
+                <dt>Child's full name</dt><dd>@Model.ChildFullName</dd>
+                <dt>Date of birth</dt><dd>@Model.DateOfBirth.ToString("d MMMM yyyy")</dd>
+                <dt>Gender</dt><dd>@Model.Gender</dd>
+                <dt>Birth type</dt><dd>@Model.BirthType</dd>
+                <dt>Place of birth</dt><dd>@Model.PlaceOfBirth</dd>
+                <dt>Health institution</dt><dd>@(Model.HealthInstitutionName ?? "Not provided")</dd>
+            </dl>
+            <h2 class="h5 mt-4">Parents and applicant</h2>
+            <dl class="review-grid">
+                <dt>Father</dt><dd>@Model.FatherFullName</dd>
+                <dt>Mother</dt><dd>@Model.MotherFullName</dd>
+                <dt>Municipality and ward</dt><dd>@Model.Municipality, Ward @Model.WardNumber</dd>
+                <dt>Applicant relationship</dt><dd>@Model.ApplicantRelationship</dd>
+                <dt>Applicant contact</dt><dd>@Model.ApplicantPhoneNumber · @Model.ApplicantEmail</dd>
+                <dt>Current address</dt><dd>@Model.CurrentAddress</dd>
+            </dl>
+            <h2 class="h5 mt-4">Supporting documents</h2>
+            @if (Model.UploadedDocuments.Count == 0)
+            {
+                <p class="text-secondary">No documents attached.</p>
+            }
+            else
+            {
+                <ul class="document-review-list">
+                    @foreach (var document in Model.UploadedDocuments.OrderBy(document => document.DocumentType))
+                    {
+                        <li><i class="bi bi-file-earmark-check" aria-hidden="true"></i><span>@document.DocumentType</span><small>@((document.FileSizeBytes / 1024d).ToString("N0")) KB</small></li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="content-panel mt-4">
+            <h2 class="h5">Status history</h2>
+            <ol class="status-history-list">
+                @foreach (var history in Model.StatusHistory.OrderByDescending(history => history.ChangedAtUtc))
+                {
+                    <li><span class="status-history-dot"></span><div><strong>@history.Status</strong><time datetime="@history.ChangedAtUtc.ToString("O")">@history.ChangedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</time></div></li>
+                }
+            </ol>
+        </div>
+        @if (Model.Status == ApplicationStatus.Draft)
+        {
+            <div class="alert alert-info mt-4" role="note">This draft has not been submitted. Continue to review it before submission.</div>
+            <a class="btn btn-primary" asp-action="Review" asp-route-id="@Model.Id">Continue to review</a>
+        }
+        <a class="btn btn-outline-secondary mt-4" asp-action="Index">Back to my applications</a>
+    </div>
+</section>

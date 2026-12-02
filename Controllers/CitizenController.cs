@@ -14,6 +14,6 @@ public class CitizenController : Controller
 
     public IActionResult Applications()
     {
-        return View();
+        return RedirectToAction("Index", "BirthApplications");
     }
 }

@@ -5,7 +5,7 @@
 <div class="demo-strip">
     <div class="container-xl d-flex align-items-center gap-2 py-2">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-        <span><strong>Educational demo:</strong> This is not an official government service. Applications and certificates are not available here.</span>
+        <span><strong>Educational demo:</strong> Fictional submissions are stored locally only. This is not an official government service and no official certificates are issued.</span>
     </div>
 </div>
 
@@ -19,14 +19,14 @@
                     Access birth registration services online. Submit your application, track its progress, and receive your digital certificate.
                 </p>
                 <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
-                    <a class="btn btn-primary btn-lg" asp-controller="Home" asp-action="Services" asp-fragment="online-birth-registration">
+                    <a class="btn btn-primary btn-lg" asp-controller="BirthApplications" asp-action="Create">
                         <i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>Apply for Birth Registration
                     </a>
-                    <a class="btn btn-outline-primary btn-lg" asp-controller="Home" asp-action="Services" asp-fragment="application-tracking">
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="BirthApplications" asp-action="Index">
                         <i class="bi bi-search me-2" aria-hidden="true"></i>Track Application
                     </a>
                 </div>
-                <p class="small text-secondary mt-3 mb-0">These service actions are planned for a future project phase and are not active.</p>
+                <p class="small text-secondary mt-3 mb-0">Demo submissions use fictional information and do not register a birth with a municipality.</p>
             </div>
             <div class="col-lg-5">
                 <div class="hero-service-panel">
@@ -185,7 +185,7 @@
         <div class="row g-3">
             <div class="col-6 col-lg-3"><div class="stat-card"><strong>4</strong><span>Planned service areas</span></div></div>
             <div class="col-6 col-lg-3"><div class="stat-card"><strong>4</strong><span>Steps in the sample journey</span></div></div>
-            <div class="col-6 col-lg-3"><div class="stat-card"><strong>0</strong><span>Applications currently accepted</span></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><strong>0</strong><span>Official applications accepted</span></div></div>
             <div class="col-6 col-lg-3"><div class="stat-card"><strong>0</strong><span>Official certificates issued</span></div></div>
         </div>
     </div>
@@ -207,7 +207,7 @@
                             <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#homeFaqOne" aria-expanded="true" aria-controls="homeFaqOne">Can I submit a birth registration here?</button>
                         </h3>
                         <div id="homeFaqOne" class="accordion-collapse collapse show" aria-labelledby="homeFaqHeadingOne" data-bs-parent="#homeFaq">
-                            <div class="accordion-body">No. This is a college project demo. Application submission, identity accounts, and certificate issuance are not implemented.</div>
+                            <div class="accordion-body">A signed-in Citizen can submit a fictional record to this project. It is not sent to a ward office and does not create an official registration or certificate.</div>
                         </div>
                     </div>
                     <div class="accordion-item">

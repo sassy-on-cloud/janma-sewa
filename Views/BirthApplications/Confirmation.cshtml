@@ -1,0 +1,24 @@
+@model BirthApplication
+@{
+    ViewData["Title"] = "Application submitted";
+}
+
+<section class="auth-section">
+    <div class="container-xl py-5">
+        <div class="confirmation-card">
+            <span class="confirmation-icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+            <span class="section-kicker d-block mt-3">DEMO SUBMISSION</span>
+            <h1 class="h2 mt-2">Application submitted</h1>
+            <p class="text-secondary">Your application was saved in the project database. This is not an official birth registration or certificate request.</p>
+            <div class="reference-box">
+                <span>Demonstration reference number</span>
+                <strong>@Model.ReferenceNumber</strong>
+            </div>
+            <p class="small text-secondary mt-3">Keep this reference for viewing the record in this demo. It has no standing with a municipality.</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mt-4">
+                <a class="btn btn-primary" asp-action="Details" asp-route-id="@Model.Id">View application details</a>
+                <a class="btn btn-outline-primary" asp-action="Index">My applications</a>
+            </div>
+        </div>
+    </div>
+</section>

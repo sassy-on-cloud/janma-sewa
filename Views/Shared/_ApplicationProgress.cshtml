@@ -1,0 +1,7 @@
+@model int
+
+<ol class="application-progress" aria-label="Application progress">
+    <li class="@(Model >= 1 ? "is-current" : "")"><span>1</span><strong>Application</strong></li>
+    <li class="@(Model >= 2 ? "is-current" : "")"><span>2</span><strong>Review</strong></li>
+    <li class="@(Model >= 3 ? "is-current" : "")"><span>3</span><strong>Submitted</strong></li>
+</ol>

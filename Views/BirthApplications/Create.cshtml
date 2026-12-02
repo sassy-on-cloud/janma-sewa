@@ -1,0 +1,132 @@
+@model BirthApplicationFormViewModel
+@{
+    ViewData["Title"] = "New birth application";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">CITIZEN AREA</span>
+        <h1 class="page-title mt-2">New birth registration application</h1>
+        <p class="page-lead mb-0">Enter the demonstration details below, then review them before final submission.</p>
+    </div>
+</section>
+<section class="section-space application-section">
+    <div class="container-xl">
+        <partial name="_ApplicationProgress" model="1" />
+        <div class="alert alert-warning" role="note">
+            <strong>Educational simulation only.</strong> Use fictional information and sample documents. Do not upload real citizenship or birth records.
+        </div>
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <section class="application-card" aria-labelledby="child-section">
+                <div class="application-card-heading"><span>01</span><div><h2 id="child-section">Child information</h2><p>Enter the child's birth details.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="ChildFullName" class="form-label"></label>
+                        <input asp-for="ChildFullName" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="ChildFullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DateOfBirth" class="form-label"></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Select gender</option>
+                            @foreach (var gender in Enum.GetValues<ChildGender>())
+                            {
+                                <option value="@gender">@gender</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="BirthType" class="form-label"></label>
+                        <select asp-for="BirthType" class="form-select">
+                            <option value="">Select birth type</option>
+                            @foreach (var birthType in Enum.GetValues<BirthType>())
+                            {
+                                <option value="@birthType">@birthType</option>
+                            }
+                        </select>
+                        <span asp-validation-for="BirthType" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PlaceOfBirth" class="form-label"></label>
+                        <input asp-for="PlaceOfBirth" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="PlaceOfBirth" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HealthInstitutionName" class="form-label"></label>
+                        <input asp-for="HealthInstitutionName" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="HealthInstitutionName" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="application-card" aria-labelledby="father-section">
+                <div class="application-card-heading"><span>02</span><div><h2 id="father-section">Father's information</h2><p>All identity values here are demonstration-only.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="FatherFullName" class="form-label"></label><input asp-for="FatherFullName" class="form-control" autocomplete="off" /><span asp-validation-for="FatherFullName" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="FatherCitizenshipNumber" class="form-label"></label><input asp-for="FatherCitizenshipNumber" class="form-control" autocomplete="off" /><span asp-validation-for="FatherCitizenshipNumber" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="FatherPhoneNumber" class="form-label"></label><input asp-for="FatherPhoneNumber" class="form-control" autocomplete="off" /><span asp-validation-for="FatherPhoneNumber" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="FatherPermanentAddress" class="form-label"></label><input asp-for="FatherPermanentAddress" class="form-control" autocomplete="off" /><span asp-validation-for="FatherPermanentAddress" class="text-danger small"></span></div>
+                </div>
+            </section>
+
+            <section class="application-card" aria-labelledby="mother-section">
+                <div class="application-card-heading"><span>03</span><div><h2 id="mother-section">Mother's information</h2><p>All identity values here are demonstration-only.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="MotherFullName" class="form-label"></label><input asp-for="MotherFullName" class="form-control" autocomplete="off" /><span asp-validation-for="MotherFullName" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="MotherCitizenshipNumber" class="form-label"></label><input asp-for="MotherCitizenshipNumber" class="form-control" autocomplete="off" /><span asp-validation-for="MotherCitizenshipNumber" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="MotherPhoneNumber" class="form-label"></label><input asp-for="MotherPhoneNumber" class="form-control" autocomplete="off" /><span asp-validation-for="MotherPhoneNumber" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="MotherPermanentAddress" class="form-label"></label><input asp-for="MotherPermanentAddress" class="form-control" autocomplete="off" /><span asp-validation-for="MotherPermanentAddress" class="text-danger small"></span></div>
+                </div>
+            </section>
+
+            <section class="application-card" aria-labelledby="registration-section">
+                <div class="application-card-heading"><span>04</span><div><h2 id="registration-section">Registration information</h2><p>Provide the municipality and applicant contact details.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="Municipality" class="form-label"></label><input asp-for="Municipality" class="form-control" autocomplete="off" /><span asp-validation-for="Municipality" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="WardNumber" class="form-label"></label><input asp-for="WardNumber" class="form-control" type="number" min="1" /><span asp-validation-for="WardNumber" class="text-danger small"></span></div>
+                    <div class="col-md-6">
+                        <label asp-for="ApplicantRelationship" class="form-label"></label>
+                        <select asp-for="ApplicantRelationship" class="form-select">
+                            <option value="">Select relationship</option>
+                            @foreach (var relationship in Enum.GetValues<ApplicantRelationship>())
+                            {
+                                <option value="@relationship">@relationship</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ApplicantRelationship" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6"><label asp-for="ApplicantPhoneNumber" class="form-label"></label><input asp-for="ApplicantPhoneNumber" class="form-control" autocomplete="off" /><span asp-validation-for="ApplicantPhoneNumber" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="ApplicantEmail" class="form-label"></label><input asp-for="ApplicantEmail" class="form-control" type="email" autocomplete="off" /><span asp-validation-for="ApplicantEmail" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="CurrentAddress" class="form-label"></label><input asp-for="CurrentAddress" class="form-control" autocomplete="off" /><span asp-validation-for="CurrentAddress" class="text-danger small"></span></div>
+                </div>
+            </section>
+
+            <section class="application-card" aria-labelledby="documents-section">
+                <div class="application-card-heading"><span>05</span><div><h2 id="documents-section">Supporting documents</h2><p>Uploads are optional in this demo; confirm official requirements with your ward office.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="HospitalBirthReport" class="form-label"></label><input asp-for="HospitalBirthReport" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span asp-validation-for="HospitalBirthReport" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="FatherCitizenshipDocument" class="form-label"></label><input asp-for="FatherCitizenshipDocument" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span asp-validation-for="FatherCitizenshipDocument" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="MotherCitizenshipDocument" class="form-label"></label><input asp-for="MotherCitizenshipDocument" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span asp-validation-for="MotherCitizenshipDocument" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="OtherDocuments" class="form-label"></label><input asp-for="OtherDocuments" class="form-control" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /><span asp-validation-for="OtherDocuments" class="text-danger small"></span></div>
+                </div>
+                <p class="upload-hint mb-0 mt-3">PDF, JPG, JPEG, or PNG only. Maximum 5 MB per file and 20 MB total; up to 5 other documents. Files are stored privately outside the public website.</p>
+            </section>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-primary">Review application <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
