@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Administrator dashboard";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">ADMINISTRATION</span>
+        <h1 class="page-title mt-2">Administrator dashboard</h1>
+        <p class="page-lead mb-0">Manage demonstration account roles. This page is restricted to the Administrator role.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note">Administration in this phase is limited to role assignment. No birth applications or citizen certificates are managed here.</div>
+        <div class="content-panel mt-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h2 class="h5 mb-1">User role management</h2>
+                    <p class="text-secondary mb-0">Assign Citizen, WardOfficial, or Administrator access.</p>
+                </div>
+                <a class="btn btn-primary" asp-action="Users"><i class="bi bi-people me-2" aria-hidden="true"></i>Manage user roles</a>
+            </div>
+        </div>
+    </div>
+</section>

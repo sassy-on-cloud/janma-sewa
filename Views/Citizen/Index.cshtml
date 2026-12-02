@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Citizen dashboard";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">CITIZEN AREA</span>
+        <h1 class="page-title mt-2">Citizen dashboard</h1>
+        <p class="page-lead mb-0">Your account is ready. Birth registration features are planned for a later phase and are not available in this demo.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note">Do not enter or share real personal information. This project does not accept or store birth applications.</div>
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <article class="content-panel h-100">
+                    <span class="card-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></span>
+                    <h2 class="h5 mt-3">My applications</h2>
+                    <p class="text-secondary">Application records and status management are not available yet.</p>
+                    <a class="text-link" asp-action="Applications">View application information <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                </article>
+            </div>
+            <div class="col-md-6">
+                <article class="content-panel h-100">
+                    <span class="card-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                    <h2 class="h5 mt-3">Account details</h2>
+                    <p class="text-secondary mb-0">Signed in as <strong>@User.Identity?.Name</strong>. Profile editing is not included in this phase.</p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>

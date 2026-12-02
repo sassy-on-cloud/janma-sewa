@@ -1,0 +1,58 @@
+@model AdministratorUsersViewModel
+@{
+    ViewData["Title"] = "Manage user roles";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">ADMINISTRATION</span>
+        <h1 class="page-title mt-2">Manage user roles</h1>
+        <p class="page-lead mb-0">Only Administrators can change an account's role.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success" role="status">@success</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        <div class="alert alert-warning" role="note">Assign roles carefully. The last Administrator cannot be demoted, and you cannot remove your own Administrator role.</div>
+        <div class="content-panel table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role and action</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in Model.Users)
+                    {
+                        <tr>
+                            <td>@account.FullName</td>
+                            <td>@account.Email</td>
+                            <td>
+                                <form asp-action="ChangeRole" method="post" class="d-flex flex-wrap gap-2">
+                                    <input type="hidden" name="userId" value="@account.UserId" />
+                                    <label class="visually-hidden" for="role-@account.UserId">Role for @account.FullName</label>
+                                    <select class="form-select form-select-sm role-select" name="role" id="role-@account.UserId">
+                                        @foreach (var role in RoleNames.All)
+                                        {
+                                            <option value="@role" selected="@(account.Role == role ? "selected" : null)">@role</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Update role</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (Model.Users.Count == 0)
+            {
+                <p class="text-secondary mb-0">No accounts are available.</p>
+            }
+        </div>
+    </div>
+</section>

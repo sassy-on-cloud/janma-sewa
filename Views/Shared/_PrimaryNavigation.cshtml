@@ -14,13 +14,36 @@
             </button>
             <div class="navbar-collapse collapse" id="mainNavigation">
                 <ul class="navbar-nav ms-auto align-items-xl-center">
-                    <li class="nav-item"><a class="nav-link @(currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index" aria-current="@(currentAction == "Index" ? "page" : null)">Home</a></li>
-                    <li class="nav-item"><a class="nav-link @(currentAction == "Services" ? "active" : "")" asp-controller="Home" asp-action="Services" aria-current="@(currentAction == "Services" ? "page" : null)">Services</a></li>
-                    <li class="nav-item"><a class="nav-link @(currentAction == "HowItWorks" ? "active" : "")" asp-controller="Home" asp-action="HowItWorks" aria-current="@(currentAction == "HowItWorks" ? "page" : null)">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link @(currentAction == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="HowItWorks">How It Works</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services" asp-fragment="application-tracking">Track Application</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services" asp-fragment="certificate-verification">Verify Certificate</a></li>
-                    <li class="nav-item nav-account"><span class="nav-link disabled" aria-disabled="true" title="Accounts are not available in this educational demo">Login</span></li>
-                    <li class="nav-item"><span class="btn btn-sm btn-outline-secondary disabled register-disabled" aria-disabled="true" title="Accounts are not available in this educational demo">Register</span></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (User.IsInRole(RoleNames.Administrator))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Administrator" asp-action="Index">Administration</a></li>
+                        }
+                        else if (User.IsInRole(RoleNames.WardOfficial))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="WardOfficial" asp-action="Index">Ward dashboard</a></li>
+                        }
+                        else if (User.IsInRole(RoleNames.Citizen))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Citizen" asp-action="Index">My dashboard</a></li>
+                        }
+                        <li class="nav-item">
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary ms-xl-2">Log out</button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item nav-account"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+                        <li class="nav-item"><a class="btn btn-sm btn-primary ms-xl-2" asp-controller="Account" asp-action="Register">Register</a></li>
+                    }
                 </ul>
             </div>
         </div>

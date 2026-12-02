@@ -12,14 +12,15 @@ Janma Sewa is an educational college project that demonstrates the foundation of
 
 ## Project structure
 
-- `Controllers` - MVC request handlers; currently includes the home page.
-- `Models` - Application data models; currently includes the MVC error model.
-- `Data` - EF Core database context.
-- `Views` - Razor pages and shared layout.
-- `ViewModels` - Reserved for page-specific view data as features are added.
+- `Controllers` - MVC handlers for public pages, account access, and role-protected dashboards.
+- `Models` - Identity user, application roles, and the MVC error model.
+- `Data` - Identity EF Core database context and role/development-account seeding.
+- `Migrations` - EF Core schema migration source files.
+- `Views` - Razor pages, account screens, role dashboards, and shared layout.
+- `ViewModels` - Validated registration/login input and administrator user-role view models.
 - `wwwroot/css`, `wwwroot/js`, `wwwroot/images` - Static assets.
 
-The application intentionally does not yet include registration, authentication, birth application forms, or administration features.
+Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Birth registration, application review, and certificate issuance workflows are not implemented.
 
 ## Run locally
 
@@ -33,18 +34,35 @@ dotnet run
 
 Open the local URL printed by `dotnet run` (typically `https://localhost:7xxx` or `http://localhost:5xxx`).
 
-## SQLite and Entity Framework Core
+## SQLite, Entity Framework Core, and Identity
 
-`Program.cs` registers `ApplicationDbContext` with EF Core's SQLite provider. The connection string is configured in `appsettings.json` as `Data Source=janmasewa.db`; the database file is relative to the application's working directory.
+`Program.cs` registers `ApplicationDbContext` with EF Core's SQLite provider and ASP.NET Core Identity. The context extends `IdentityDbContext<ApplicationUser>`, so Identity stores users, roles, password hashes, and sign-in state in the SQLite database. Password hashing and validation are provided by Identity; the application does not implement its own password storage.
 
-The initial context has no entity sets, so this foundation does not create a database schema or database file on startup. When data models are added, install the EF Core design-time tools and create/apply a migration:
+The SQLite connection string in `appsettings.json` uses the local database file `janmasewa.db`. The first Identity migration is kept in `Migrations` as source code and is applied at application startup. To create additional schema changes:
 
 ```powershell
-dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.0
-dotnet tool install --global dotnet-ef --version 10.0.0
-dotnet ef migrations add InitialCreate
+dotnet ef migrations add DescribeYourChange
 dotnet ef database update
 ```
+
+### Authentication, authorization, and roles
+
+ASP.NET Core Identity handles password hashing, user storage, sign-in cookies, account lockout, and role membership. Authentication identifies a signed-in user. Authorization checks their roles on the server using `[Authorize(Roles = ...)]`; hiding or showing navigation links is only a usability choice and does not provide access control.
+
+Public registration always creates a Citizen account. Only an Administrator can change roles. WardOfficial and Administrator pages are protected by role-based controller attributes; WardOfficial accounts do not have access to administrator role management. Role changes update the account security stamp so previously issued cookies are invalidated on the next request; affected users must sign in again to receive their updated role access. The initial roles are created at startup.
+
+### Development administrator account
+
+An Administrator is seeded only while the app runs in the Development environment and only when both credentials are supplied locally. No default administrator password is stored in source code or committed settings. Set the credentials in .NET User Secrets (choose a local email and a strong password that meets the Identity policy):
+
+```powershell
+dotnet user-secrets set "SeedAdmin:Email" "your-local-admin@example.test"
+dotnet user-secrets set "SeedAdmin:Password" "<replace-with-a-unique-strong-local-password>"
+```
+
+Replace both example values with credentials you choose locally; no default demo password is provided. Those locally configured values become the development demo credentials; do not share them or reuse a real password. Without both settings, no administrator account is seeded. Never configure this development seed for production.
+
+Email-based password reset is not available because no email sender is configured; the page explains this limitation. For local testing, use the development credentials or create a new citizen account.
 
 ## Local configuration and Git hygiene
 

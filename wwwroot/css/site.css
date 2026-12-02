@@ -706,3 +706,51 @@ button:focus-visible,
     transition-duration: .01ms !important;
   }
 }
+
+.auth-section {
+  min-height: 60vh;
+  background: var(--page);
+}
+
+.auth-card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.auth-card-narrow {
+  max-width: 520px;
+}
+
+.auth-heading {
+  text-align: center;
+}
+
+.auth-card .form-label {
+  color: var(--navy-deep);
+  font-weight: 650;
+}
+
+.auth-card .form-control {
+  min-height: 46px;
+  border-color: #cbd5df;
+}
+
+.auth-card .form-control:focus,
+.role-select:focus {
+  border-color: #6583a3;
+  box-shadow: 0 0 0 .2rem rgba(18, 48, 82, .15);
+}
+
+.role-select {
+  max-width: 190px;
+  border-color: #cbd5df;
+}
+
+.auth-card .alert {
+  font-size: .9rem;
+}
