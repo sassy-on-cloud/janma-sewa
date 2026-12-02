@@ -12,16 +12,18 @@ Janma Sewa is an educational college project that demonstrates the foundation of
 
 ## Project structure
 
-- `Controllers` - MVC handlers for public pages, account access, applications, and role-protected dashboards.
-- `Models` - Identity user, application roles, birth applications, documents, status history, and notifications.
+- `Controllers` - MVC handlers for public pages, account access, citizen applications, administration, and ward review.
+- `Models` - Identity users and roles, birth applications, private documents, status history, review notes, and notifications.
 - `Data` - Identity/application EF Core database context and role/development-account seeding.
 - `Services` - Private supporting-document validation/storage and citizen notification creation.
 - `Migrations` - EF Core schema migration source files.
 - `Views` - Razor pages, account screens, role dashboards, and shared layout.
-- `ViewModels` - Validated account/application input and citizen dashboard, list, and tracking data.
+- `ViewModels` - Validated account/application input and citizen, administrator, and ward dashboard/list data.
 - `wwwroot/css`, `wwwroot/js`, `wwwroot/images` - Static assets.
 
-Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Citizens can submit, track, edit eligible, and view demonstration birth applications. Official ward review, certificate verification, and certificate issuance are not implemented.
+Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Citizens can submit, track, and edit eligible demonstration applications. Ward officials can review applications assigned to their municipality and ward. Administrators can view overall statistics and manage account roles and ward assignments.
+
+The Administrator dashboard reports database-driven application and certificate counts with status and monthly charts. Ward officials use a searchable, sortable, date-filterable, paginated queue for their assigned ward. Certificate verification remains informational; the demo does not issue official or PDF certificates.
 
 ## Run locally
 
@@ -50,17 +52,17 @@ dotnet ef database update
 
 ASP.NET Core Identity handles password hashing, user storage, sign-in cookies, account lockout, and role membership. Authentication identifies a signed-in user. Authorization checks their roles on the server using `[Authorize(Roles = ...)]`; hiding or showing navigation links is only a usability choice and does not provide access control.
 
-Public registration always creates a Citizen account. Only an Administrator can change roles. WardOfficial and Administrator pages are protected by role-based controller attributes; WardOfficial accounts do not have access to administrator role management. Role changes update the account security stamp so previously issued cookies are invalidated on the next request; affected users must sign in again to receive their updated role access. The initial roles are created at startup.
+Public registration always creates a Citizen account. Only an Administrator can change roles; assigning WardOfficial access requires a municipality and ward. WardOfficial queries and protected document actions are scoped to that assignment, and officials do not have access to administrator role management. The municipality and ward on an application are citizen-entered demo values and are not independently verified. Role changes update the account security stamp so affected users must sign in again to receive their updated role access. The initial roles are created at startup.
 
 ### Birth application demo
 
-Only signed-in Citizens can create applications. Each application is associated with the current Identity user, and all list/detail queries are scoped to that user. New submissions are first stored as a Draft for review, then saved as Submitted with a unique demonstration reference after confirmation. The status history records the draft and submission events; approval and review workflows are not implemented.
+Only signed-in Citizens can create applications. Each application is associated with the current Identity user, and all list/detail queries are scoped to that user. New submissions are first stored as a Draft, then saved as Submitted with a unique demonstration reference after confirmation. Ward officials can move a submission to UnderReview, request a correction, approve, or reject it. Correction and rejection require a reason. Every status change records the official or citizen and a timestamp in status history; approval also has dedicated approver identity and timestamp fields. Resubmitted corrections return directly to UnderReview.
 
 The citizen dashboard counts applications from SQLite. The applications list supports search, status filtering, and paging; tracking searches only records owned by the signed-in citizen. A citizen can edit only Draft and CorrectionRequired applications. Resubmission preserves the original reference number. Ownership is checked in controller queries for details, edits, tracking, and notifications.
 
 The form uses server-side required-field, email, phone, enum, ward number, and future birth-date validation. Optional uploads are limited to PDF/JPG/JPEG/PNG signatures, 5 MB per file, 20 MB total, and five additional files. Stored filenames are random server-generated values; the original upload name is not saved. Private files are placed under ignored `App_Data/PrivateUploads`, never beneath `wwwroot`. Demo account and application data are stored locally in SQLite. Do not use real identity or birth documents.
 
-In-app notifications are stored in SQLite and can be marked as read. Submitting or resubmitting an application creates a notification. The notification service includes messages for review, correction, approval, rejection, and certificate-issuance events so later authorized workflow actions can use the same path. Those official review and certificate actions are not implemented in this phase; no email or SMS is sent.
+Ward officials can add private internal review notes and view or download supporting documents only through authenticated, ward-scoped controller actions. Approved applications can receive a unique demonstration certificate number; issuance records the official and time and notifies the citizen. This phase records a certificate issuance, but does not generate an official or PDF certificate. In-app notifications are stored in SQLite and can be marked as read; status and certificate events create notifications. No email or SMS is sent.
 
 ### Development administrator account
 

@@ -19,6 +19,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<CitizenNotification> CitizenNotifications => Set<CitizenNotification>();
 
+    public DbSet<ApplicationReviewNote> ApplicationReviewNotes => Set<ApplicationReviewNote>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -26,6 +28,18 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<BirthApplication>()
             .HasIndex(application => application.ReferenceNumber)
             .IsUnique();
+
+        builder.Entity<BirthApplication>()
+            .HasIndex(application => application.CertificateNumber)
+            .IsUnique();
+
+        builder.Entity<BirthApplication>()
+            .Property(application => application.Status)
+            .IsConcurrencyToken();
+
+        builder.Entity<BirthApplication>()
+            .Property(application => application.CertificateIssuedAtUtc)
+            .IsConcurrencyToken();
 
         builder.Entity<BirthApplication>()
             .HasOne(application => application.Citizen)
@@ -49,6 +63,30 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(history => history.ChangedByUser)
             .WithMany()
             .HasForeignKey(history => history.ChangedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<BirthApplication>()
+            .HasOne(application => application.ApprovedByUser)
+            .WithMany()
+            .HasForeignKey(application => application.ApprovedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<BirthApplication>()
+            .HasOne(application => application.CertificateIssuedByUser)
+            .WithMany()
+            .HasForeignKey(application => application.CertificateIssuedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<ApplicationReviewNote>()
+            .HasOne(note => note.BirthApplication)
+            .WithMany(application => application.ReviewNotes)
+            .HasForeignKey(note => note.BirthApplicationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<ApplicationReviewNote>()
+            .HasOne(note => note.OfficialUser)
+            .WithMany()
+            .HasForeignKey(note => note.OfficialUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<CitizenNotification>()

@@ -95,7 +95,24 @@ public class BirthApplication
 
     public DateTime? SubmittedAtUtc { get; set; }
 
+    [StringLength(48)]
+    public string? CertificateNumber { get; set; }
+
+    public DateTime? ApprovedAtUtc { get; set; }
+
+    public string? ApprovedByUserId { get; set; }
+
+    public ApplicationUser? ApprovedByUser { get; set; }
+
+    public DateTime? CertificateIssuedAtUtc { get; set; }
+
+    public string? CertificateIssuedByUserId { get; set; }
+
+    public ApplicationUser? CertificateIssuedByUser { get; set; }
+
     public ICollection<UploadedDocument> UploadedDocuments { get; set; } = new List<UploadedDocument>();
 
     public ICollection<ApplicationStatusHistory> StatusHistory { get; set; } = new List<ApplicationStatusHistory>();
+
+    public ICollection<ApplicationReviewNote> ReviewNotes { get; set; } = new List<ApplicationReviewNote>();
 }

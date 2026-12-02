@@ -1,13 +1,13 @@
 @model AdministratorUsersViewModel
 @{
-    ViewData["Title"] = "Manage user roles";
+    ViewData["Title"] = "Manage users";
 }
 
 <section class="page-hero">
-    <div class="container-xl py-5">
+    <div class="container-xl py-4">
         <span class="section-kicker">ADMINISTRATION</span>
-        <h1 class="page-title mt-2">Manage user roles</h1>
-        <p class="page-lead mb-0">Only Administrators can change an account's role.</p>
+        <h1 class="page-title mt-2">Manage users</h1>
+        <p class="page-lead mb-0">Assign roles and configure the municipality and ward a WardOfficial may access.</p>
     </div>
 </section>
 <section class="section-space">
@@ -20,11 +20,16 @@
         {
             <div class="alert alert-danger" role="alert">@error</div>
         }
-        <div class="alert alert-warning" role="note">Assign roles carefully. The last Administrator cannot be demoted, and you cannot remove your own Administrator role.</div>
-        <div class="content-panel table-responsive">
-            <table class="table align-middle">
+        <div class="alert alert-warning" role="note">Only Administrators can change roles. WardOfficial accounts require a ward assignment. The last Administrator cannot be demoted, and you cannot change your own role.</div>
+        <div class="table-responsive content-panel">
+            <table class="table align-middle mb-0">
                 <thead>
-                    <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role and action</th></tr>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Current access</th>
+                        <th scope="col">Role and ward assignment</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @foreach (var account in Model.Users)
@@ -33,16 +38,44 @@
                             <td>@account.FullName</td>
                             <td>@account.Email</td>
                             <td>
-                                <form asp-action="ChangeRole" method="post" class="d-flex flex-wrap gap-2">
-                                    <input type="hidden" name="userId" value="@account.UserId" />
-                                    <label class="visually-hidden" for="role-@account.UserId">Role for @account.FullName</label>
-                                    <select class="form-select form-select-sm role-select" name="role" id="role-@account.UserId">
-                                        @foreach (var role in RoleNames.All)
-                                        {
-                                            <option value="@role" selected="@(account.Role == role ? "selected" : null)">@role</option>
-                                        }
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Update role</button>
+                                <span class="d-block">@account.Role</span>
+                                @if (account.Role == RoleNames.WardOfficial && account.AssignedMunicipality is not null)
+                                {
+                                    <small class="text-secondary">@account.AssignedMunicipality, Ward @account.AssignedWardNumber</small>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="ChangeRole" method="post" class="admin-role-form">
+                                    <input type="hidden" name="UserId" value="@account.UserId" />
+                                    <div class="admin-role-fields">
+                                        <div>
+                                            <label class="form-label small" for="role-@account.UserId">Role</label>
+                                            <select class="form-select form-select-sm" name="Role" id="role-@account.UserId" disabled="@account.IsCurrentUser">
+                                                @foreach (var role in RoleNames.All)
+                                                {
+                                                    <option value="@role" selected="@(account.Role == role ? "selected" : null)">@role</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label small" for="municipality-@account.UserId">Assigned municipality</label>
+                                            <input class="form-control form-control-sm" name="AssignedMunicipality" id="municipality-@account.UserId" value="@account.AssignedMunicipality" maxlength="150" />
+                                        </div>
+                                        <div>
+                                            <label class="form-label small" for="ward-@account.UserId">Ward</label>
+                                            <input class="form-control form-control-sm" type="number" min="1" max="99" name="AssignedWardNumber" id="ward-@account.UserId" value="@account.AssignedWardNumber" />
+                                        </div>
+                                        <div class="align-self-end">
+                                            @if (account.IsCurrentUser)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" disabled>Current account</button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Update access</button>
+                                            }
+                                        </div>
+                                    </div>
                                 </form>
                             </td>
                         </tr>

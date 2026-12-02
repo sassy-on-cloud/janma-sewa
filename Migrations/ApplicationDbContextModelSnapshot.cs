@@ -17,6 +17,36 @@ namespace JanmaSewa.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
 
+            modelBuilder.Entity("JanmaSewa.Models.ApplicationReviewNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("BirthApplicationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OfficialUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BirthApplicationId");
+
+                    b.HasIndex("OfficialUserId");
+
+                    b.ToTable("ApplicationReviewNotes");
+                });
+
             modelBuilder.Entity("JanmaSewa.Models.ApplicationStatusHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -58,6 +88,13 @@ namespace JanmaSewa.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("AccessFailedCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AssignedMunicipality")
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("AssignedWardNumber")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ConcurrencyStamp")
@@ -140,8 +177,25 @@ namespace JanmaSewa.Migrations
                     b.Property<int>("ApplicantRelationship")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("ApprovedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ApprovedByUserId")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("BirthType")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("CertificateIssuedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CertificateIssuedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CertificateNumber")
+                        .HasMaxLength(48)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("ChildFullName")
                         .IsRequired()
@@ -225,6 +279,7 @@ namespace JanmaSewa.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime?>("SubmittedAtUtc")
@@ -234,6 +289,13 @@ namespace JanmaSewa.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("CertificateIssuedByUserId");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique();
 
                     b.HasIndex("CitizenId");
 
@@ -447,6 +509,25 @@ namespace JanmaSewa.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("JanmaSewa.Models.ApplicationReviewNote", b =>
+                {
+                    b.HasOne("JanmaSewa.Models.BirthApplication", "BirthApplication")
+                        .WithMany("ReviewNotes")
+                        .HasForeignKey("BirthApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JanmaSewa.Models.ApplicationUser", "OfficialUser")
+                        .WithMany()
+                        .HasForeignKey("OfficialUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BirthApplication");
+
+                    b.Navigation("OfficialUser");
+                });
+
             modelBuilder.Entity("JanmaSewa.Models.ApplicationStatusHistory", b =>
                 {
                     b.HasOne("JanmaSewa.Models.BirthApplication", "BirthApplication")
@@ -468,11 +549,25 @@ namespace JanmaSewa.Migrations
 
             modelBuilder.Entity("JanmaSewa.Models.BirthApplication", b =>
                 {
+                    b.HasOne("JanmaSewa.Models.ApplicationUser", "ApprovedByUser")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JanmaSewa.Models.ApplicationUser", "CertificateIssuedByUser")
+                        .WithMany()
+                        .HasForeignKey("CertificateIssuedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("JanmaSewa.Models.ApplicationUser", "Citizen")
                         .WithMany("BirthApplications")
                         .HasForeignKey("CitizenId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ApprovedByUser");
+
+                    b.Navigation("CertificateIssuedByUser");
 
                     b.Navigation("Citizen");
                 });
@@ -567,6 +662,8 @@ namespace JanmaSewa.Migrations
 
             modelBuilder.Entity("JanmaSewa.Models.BirthApplication", b =>
                 {
+                    b.Navigation("ReviewNotes");
+
                     b.Navigation("StatusHistory");
 
                     b.Navigation("UploadedDocuments");

@@ -1,25 +1,73 @@
+@model AdministratorDashboardViewModel
 @{
     ViewData["Title"] = "Administrator dashboard";
+    var monthMaximum = Math.Max(1, Model.ApplicationsByMonth.Max(item => item.Count));
 }
 
 <section class="page-hero">
-    <div class="container-xl py-5">
+    <div class="container-xl py-4">
         <span class="section-kicker">ADMINISTRATION</span>
         <h1 class="page-title mt-2">Administrator dashboard</h1>
-        <p class="page-lead mb-0">Manage demonstration account roles. This page is restricted to the Administrator role.</p>
+        <p class="page-lead mb-0">Application and certificate totals are calculated from the demonstration database.</p>
     </div>
 </section>
 <section class="section-space">
     <div class="container-xl">
-        <div class="alert alert-warning" role="note">Administration in this phase is limited to role assignment. No birth applications or citizen certificates are managed here.</div>
-        <div class="content-panel mt-4">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                <div>
-                    <h2 class="h5 mb-1">User role management</h2>
-                    <p class="text-secondary mb-0">Assign Citizen, WardOfficial, or Administrator access.</p>
-                </div>
-                <a class="btn btn-primary" asp-action="Users"><i class="bi bi-people me-2" aria-hidden="true"></i>Manage user roles</a>
+        <div class="alert alert-warning" role="note">Educational simulation only. These records and statistics are not connected to a municipality.</div>
+        <div class="row row-cols-2 row-cols-xl-4 g-3 mt-1">
+            <div class="col"><article class="dashboard-stat-card"><span>Total applications</span><strong>@Model.TotalApplications</strong><i class="bi bi-folder2-open" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>New submissions</span><strong>@Model.NewSubmissions</strong><i class="bi bi-inbox" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>Pending reviews</span><strong>@Model.PendingReviews</strong><small>Submitted + under review</small><i class="bi bi-hourglass-split" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>Under review</span><strong>@Model.UnderReview</strong><i class="bi bi-search" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>Correction required</span><strong>@Model.CorrectionRequired</strong><i class="bi bi-pencil-square" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>Approved</span><strong>@Model.Approved</strong><i class="bi bi-patch-check" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>Rejected</span><strong>@Model.Rejected</strong><i class="bi bi-x-circle" aria-hidden="true"></i></article></div>
+            <div class="col"><article class="dashboard-stat-card"><span>Certificates issued</span><strong>@Model.CertificatesIssued</strong><i class="bi bi-award" aria-hidden="true"></i></article></div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-12 col-xl-6">
+                <section class="content-panel h-100" aria-labelledby="status-chart-title">
+                    <h2 class="h5" id="status-chart-title">Applications by status</h2>
+                    <div class="admin-status-chart">
+                        @foreach (var item in Model.ApplicationsByStatus)
+                        {
+                            <div class="admin-status-row">
+                                <span>@item.Status.ToDisplayName()</span>
+                                <div class="admin-chart-track" role="img" aria-label="@item.Count applications, @item.Percentage percent">
+                                    <span style="width: @(item.Percentage)%"></span>
+                                </div>
+                                <strong>@item.Count</strong>
+                            </div>
+                        }
+                    </div>
+                </section>
             </div>
+            <div class="col-12 col-xl-6">
+                <section class="content-panel h-100" aria-labelledby="monthly-chart-title">
+                    <h2 class="h5" id="monthly-chart-title">Applications received over time</h2>
+                    <p class="small text-secondary">Submissions in the current and previous five calendar months.</p>
+                    <div class="admin-month-chart" role="img" aria-label="Monthly application submissions for the last six months">
+                        @foreach (var item in Model.ApplicationsByMonth)
+                        {
+                            var barHeight = item.Count == 0 ? 0 : Math.Max(6, item.Count * 100 / monthMaximum);
+                            <div class="admin-month-column">
+                                <strong>@item.Count</strong>
+                                <span class="admin-month-bar" style="height: @(barHeight)%"></span>
+                                <span class="admin-month-label">@item.Label</span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="content-panel mt-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h2 class="h5 mb-1">System administration</h2>
+                <p class="text-secondary mb-0">Manage account roles and assign WardOfficial accounts to a municipality and ward.</p>
+            </div>
+            <a class="btn btn-primary" asp-action="Users"><i class="bi bi-people me-2" aria-hidden="true"></i>Manage users</a>
         </div>
     </div>
 </section>

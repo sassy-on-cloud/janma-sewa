@@ -1,0 +1,121 @@
+@model WardApplicationQueueViewModel
+@{
+    ViewData["Title"] = "Application queue";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-4">
+        <span class="section-kicker">WARD APPLICATIONS</span>
+        <h1 class="page-title mt-2">Application queue</h1>
+        <p class="page-lead mb-0">@Model.Municipality · Ward @Model.WardNumber</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        @if (string.IsNullOrWhiteSpace(Model.Municipality) || Model.WardNumber < 1)
+        {
+            <div class="alert alert-warning" role="status">No ward has been assigned to this account. Contact an Administrator to configure your jurisdiction.</div>
+        }
+        else
+        {
+            @if (Model.FilterError is not null)
+            {
+                <div class="alert alert-warning" role="status">@Model.FilterError</div>
+            }
+            <form method="get" asp-action="Applications" class="content-panel mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label class="form-label" for="application-search">Search</label>
+                        <input class="form-control" id="application-search" name="search" value="@Model.Search" maxlength="120" placeholder="Reference, child or applicant" />
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-2">
+                        <label class="form-label" for="application-status">Status</label>
+                        <select class="form-select" id="application-status" name="status">
+                            <option value="">All statuses</option>
+                            @foreach (var status in Enum.GetValues<ApplicationStatus>())
+                            {
+                                if (Model.Status == status)
+                                {
+                                    <option value="@status" selected>@status.ToDisplayName()</option>
+                                }
+                                else
+                                {
+                                    <option value="@status">@status.ToDisplayName()</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6 col-xl-2">
+                        <label class="form-label" for="from-date">Submitted from</label>
+                        <input class="form-control" id="from-date" name="fromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-6 col-xl-2">
+                        <label class="form-label" for="to-date">Submitted to</label>
+                        <input class="form-control" id="to-date" name="toDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <input type="hidden" name="sort" value="@Model.Sort" />
+                    <input type="hidden" name="descending" value="@Model.Descending.ToString().ToLowerInvariant()" />
+                    <div class="col-12 col-xl-3 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filters</button>
+                        <a class="btn btn-outline-secondary" asp-action="Applications">Clear</a>
+                    </div>
+                </div>
+            </form>
+
+            <p class="text-secondary">Showing @Model.TotalApplications application(s) for the assigned ward.</p>
+            @if (Model.Applications.Count == 0)
+            {
+                <div class="content-panel text-center py-5">
+                    <span class="card-icon"><i class="bi bi-inboxes" aria-hidden="true"></i></span>
+                    <h2 class="h5 mt-3">No matching applications</h2>
+                    <p class="text-secondary mb-0">Try adjusting the search, status, or date filters.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive content-panel">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col"><a asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="application" asp-route-descending="@(Model.Sort == "application" ? !Model.Descending : false)">Application number</a></th>
+                                <th scope="col"><a asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="child" asp-route-descending="@(Model.Sort == "child" ? !Model.Descending : false)">Child name</a></th>
+                                <th scope="col"><a asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="applicant" asp-route-descending="@(Model.Sort == "applicant" ? !Model.Descending : false)">Applicant name</a></th>
+                                <th scope="col"><a asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="submitted" asp-route-descending="@(Model.Sort == "submitted" ? !Model.Descending : false)">Submission date</a></th>
+                                <th scope="col"><a asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="ward" asp-route-descending="@(Model.Sort == "ward" ? !Model.Descending : false)">Ward</a></th>
+                                <th scope="col"><a asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="status" asp-route-descending="@(Model.Sort == "status" ? !Model.Descending : false)">Status</a></th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var application in Model.Applications)
+                            {
+                                <tr>
+                                    <td class="application-reference-cell">@application.ApplicationNumber</td>
+                                    <td>@application.ChildName</td>
+                                    <td>@application.ApplicantName</td>
+                                    <td>@application.SubmittedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                    <td>Ward @application.WardNumber</td>
+                                    <td><span class="application-status status-@application.Status.ToString().ToLowerInvariant()">@application.Status.ToDisplayName()</span></td>
+                                    <td><a class="btn btn-sm btn-outline-primary" asp-action="Review" asp-route-id="@application.Id">Review</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Application queue pages">
+                        <ul class="pagination justify-content-center">
+                            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                            {
+                                <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                                    <a class="page-link" asp-action="Applications" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-sort="@Model.Sort" asp-route-descending="@Model.Descending" asp-route-page="@pageNumber" aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        }
+    </div>
+</section>

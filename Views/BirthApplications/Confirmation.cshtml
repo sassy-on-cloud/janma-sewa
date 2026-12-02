@@ -1,6 +1,7 @@
 @model BirthApplication
 @{
-    ViewData["Title"] = "Application submitted";
+    var correctionResubmitted = Model.Status == ApplicationStatus.UnderReview;
+    ViewData["Title"] = correctionResubmitted ? "Application returned to review" : "Application submitted";
 }
 
 <section class="auth-section">
@@ -8,8 +9,13 @@
         <div class="confirmation-card">
             <span class="confirmation-icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
             <span class="section-kicker d-block mt-3">DEMO SUBMISSION</span>
-            <h1 class="h2 mt-2">Application submitted</h1>
-            <p class="text-secondary">Your application was saved in the project database. This is not an official birth registration or certificate request.</p>
+            <h1 class="h2 mt-2">@(correctionResubmitted ? "Application returned to review" : "Application submitted")</h1>
+            <p class="text-secondary">
+                @(correctionResubmitted
+                    ? "Your corrected application has been returned to ward review."
+                    : "Your application was saved in the project database.")
+                This is not an official birth registration or certificate request.
+            </p>
             <div class="reference-box">
                 <span>Demonstration reference number</span>
                 <strong>@Model.ReferenceNumber</strong>

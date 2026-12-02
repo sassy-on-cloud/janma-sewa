@@ -128,6 +128,26 @@ public class DocumentStorageService(
         return GetFiles(model).Any();
     }
 
+    public string GetStoredFilePath(Guid applicationId, UploadedDocument document)
+    {
+        if (!IsGeneratedFileName(document.StoredFileName))
+        {
+            throw new InvalidOperationException("The stored document name is invalid.");
+        }
+
+        var directory = Path.GetFullPath(GetApplicationDirectory(applicationId));
+        var fullPath = Path.GetFullPath(Path.Combine(directory, document.StoredFileName));
+        var relativePath = Path.GetRelativePath(directory, fullPath);
+        if (Path.IsPathRooted(relativePath)
+            || relativePath == ".."
+            || relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("The stored document path is outside its private directory.");
+        }
+
+        return fullPath;
+    }
+
     public void TryDeleteStoredFiles(Guid applicationId, IEnumerable<string> storedFileNames)
     {
         var directory = GetApplicationDirectory(applicationId);

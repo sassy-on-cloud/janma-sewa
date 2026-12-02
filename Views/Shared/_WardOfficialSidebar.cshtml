@@ -1,0 +1,22 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<aside class="citizen-sidebar" aria-label="Ward official navigation">
+    <span class="citizen-sidebar-kicker">WARD OFFICIAL AREA</span>
+    <nav>
+        <a class="citizen-sidebar-link @(action == "Index" ? "is-active" : "")"
+           asp-controller="WardOfficial" asp-action="Index">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span>
+        </a>
+        <a class="citizen-sidebar-link @(action is "Applications" or "Review" ? "is-active" : "")"
+           asp-controller="WardOfficial" asp-action="Applications">
+            <i class="bi bi-inboxes" aria-hidden="true"></i><span>Application queue</span>
+        </a>
+    </nav>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="citizen-sidebar-logout">
+        <button type="submit" class="citizen-sidebar-link">
+            <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Logout</span>
+        </button>
+    </form>
+</aside>

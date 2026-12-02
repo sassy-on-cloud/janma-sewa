@@ -1,20 +1,71 @@
+@model WardOfficialDashboardViewModel
 @{
     ViewData["Title"] = "Ward official dashboard";
 }
 
 <section class="page-hero">
-    <div class="container-xl py-5">
+    <div class="container-xl py-4">
         <span class="section-kicker">WARD OFFICIAL AREA</span>
         <h1 class="page-title mt-2">Ward official dashboard</h1>
-        <p class="page-lead mb-0">This area is restricted to accounts assigned the WardOfficial role.</p>
+        @if (Model.HasAssignment)
+        {
+            <p class="page-lead mb-0">@Model.Municipality · Ward @Model.WardNumber</p>
+        }
+        else
+        {
+            <p class="page-lead mb-0">A municipality and ward assignment is required to access application records.</p>
+        }
     </div>
 </section>
 <section class="section-space">
     <div class="container-xl">
-        <div class="alert alert-warning" role="note">Application review and processing tools are not implemented in this phase. Citizen demonstration records are not available to this dashboard.</div>
-        <div class="content-panel">
-            <h2 class="h5">Review workspace</h2>
-            <p class="text-secondary mb-0">When future application workflows are built, this role can be given access to review and process submissions. Ward officials cannot access administrator-only role management.</p>
-        </div>
+        @if (!Model.HasAssignment)
+        {
+            <div class="alert alert-warning" role="status">No ward has been assigned to this account. Contact an Administrator to configure your jurisdiction.</div>
+        }
+        else
+        {
+            <div class="alert alert-warning" role="note">Educational demonstration records only. Ward filtering matches the municipality and ward entered on each application; these values are not independently verified.</div>
+            <div class="row row-cols-2 row-cols-lg-3 g-3">
+                <div class="col"><article class="dashboard-stat-card"><span>Total applications</span><strong>@Model.TotalApplications</strong><i class="bi bi-folder2-open" aria-hidden="true"></i></article></div>
+                <div class="col"><article class="dashboard-stat-card"><span>New submissions</span><strong>@Model.NewSubmissions</strong><i class="bi bi-inbox" aria-hidden="true"></i></article></div>
+                <div class="col"><article class="dashboard-stat-card"><span>Under review</span><strong>@Model.UnderReview</strong><i class="bi bi-hourglass-split" aria-hidden="true"></i></article></div>
+                <div class="col"><article class="dashboard-stat-card"><span>Correction required</span><strong>@Model.CorrectionRequired</strong><i class="bi bi-pencil-square" aria-hidden="true"></i></article></div>
+                <div class="col"><article class="dashboard-stat-card"><span>Approved</span><strong>@Model.Approved</strong><i class="bi bi-patch-check" aria-hidden="true"></i></article></div>
+                <div class="col"><article class="dashboard-stat-card"><span>Rejected</span><strong>@Model.Rejected</strong><i class="bi bi-x-circle" aria-hidden="true"></i></article></div>
+            </div>
+            <div class="dashboard-section-heading">
+                <div><span class="section-kicker">ASSIGNED WARD</span><h2 class="h4 mt-1">Recent applications</h2></div>
+                <a class="text-link" asp-action="Applications">Open application queue <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+            </div>
+            @if (Model.RecentApplications.Count == 0)
+            {
+                <div class="content-panel text-center py-4">
+                    <h2 class="h5">No submitted applications in this ward</h2>
+                    <p class="text-secondary mb-0">New matching applications will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive content-panel">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Application</th><th scope="col">Child</th><th scope="col">Applicant</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                        <tbody>
+                        @foreach (var application in Model.RecentApplications)
+                        {
+                            <tr>
+                                <td>@application.ApplicationNumber</td>
+                                <td>@application.ChildName</td>
+                                <td>@application.ApplicantName</td>
+                                <td>@application.SubmittedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                <td><span class="application-status status-@application.Status.ToString().ToLowerInvariant()">@application.Status.ToDisplayName()</span></td>
+                                <td><a class="btn btn-sm btn-outline-primary" asp-action="Review" asp-route-id="@application.Id">Review</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
     </div>
 </section>

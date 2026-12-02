@@ -221,6 +221,18 @@ public class BirthApplicationsController(
             await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (replaceDocuments)
+            {
+                documentStorage.TryDeleteStoredFiles(
+                    id,
+                    replacementDocuments.Select(document => document.StoredFileName));
+            }
+
+            TempData["Error"] = "This application changed while you were editing it. Review the latest details and try again.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
         catch
         {
             if (replaceDocuments)
@@ -271,24 +283,36 @@ public class BirthApplicationsController(
 
         var now = DateTime.UtcNow;
         var previousStatus = application.Status;
+        var newStatus = previousStatus == ApplicationStatus.CorrectionRequired
+            ? ApplicationStatus.UnderReview
+            : ApplicationStatus.Submitted;
         application.ReferenceNumber ??= $"JS-{now:yyyyMMdd}-{Guid.NewGuid():N}".ToUpperInvariant();
-        application.Status = ApplicationStatus.Submitted;
+        application.Status = newStatus;
         application.SubmittedAtUtc = now;
         dbContext.ApplicationStatusHistory.Add(new ApplicationStatusHistory
         {
             Id = Guid.NewGuid(),
             BirthApplicationId = application.Id,
             PreviousStatus = previousStatus,
-            Status = ApplicationStatus.Submitted,
+            Status = newStatus,
             ChangedByUserId = GetCitizenId(),
             ChangedAtUtc = now,
             Note = previousStatus == ApplicationStatus.CorrectionRequired
-                ? "Application resubmitted by citizen after corrections."
+                ? "Application resubmitted by citizen after corrections; returned to review."
                 : "Application submitted by citizen."
         });
-        notificationService.AddStatusNotification(application, ApplicationStatus.Submitted);
+        notificationService.AddStatusNotification(application, newStatus);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "This application was updated by another request. Review its current status before continuing.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         return RedirectToAction(nameof(Confirmation), new { id = application.Id });
     }
 

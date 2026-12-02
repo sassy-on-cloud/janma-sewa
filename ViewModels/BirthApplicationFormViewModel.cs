@@ -117,7 +117,7 @@ public class BirthApplicationFormViewModel : IValidatableObject
     public IFormFile? MotherCitizenshipDocument { get; set; }
 
     [Display(Name = "Other supporting documents")]
-    public List<IFormFile> OtherDocuments { get; set; } = [];
+    public List<IFormFile>? OtherDocuments { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

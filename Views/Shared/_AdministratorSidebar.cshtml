@@ -1,0 +1,23 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<aside class="citizen-sidebar" aria-label="Administrator navigation">
+    <span class="citizen-sidebar-kicker">ADMINISTRATION</span>
+    <nav>
+        <a class="citizen-sidebar-link @(controller == "Administrator" && action == "Index" ? "is-active" : "")"
+           asp-controller="Administrator" asp-action="Index">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span>
+        </a>
+        <a class="citizen-sidebar-link @(controller == "Administrator" && action == "Users" ? "is-active" : "")"
+           asp-controller="Administrator" asp-action="Users">
+            <i class="bi bi-people" aria-hidden="true"></i><span>User management</span>
+        </a>
+    </nav>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="citizen-sidebar-logout">
+        <button type="submit" class="citizen-sidebar-link">
+            <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Logout</span>
+        </button>
+    </form>
+</aside>

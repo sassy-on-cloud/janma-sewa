@@ -17,7 +17,25 @@
     <partial name="_PrimaryNavigation" />
     <main>
         <div id="main-content">
-            @if (ViewData["ShowCitizenSidebar"] is true)
+            @if (ViewData["ShowAdministratorSidebar"] is true)
+            {
+                <div class="citizen-shell">
+                    <partial name="_AdministratorSidebar" />
+                    <div class="citizen-content">
+                        @RenderBody()
+                    </div>
+                </div>
+            }
+            else if (ViewData["ShowWardOfficialSidebar"] is true)
+            {
+                <div class="citizen-shell">
+                    <partial name="_WardOfficialSidebar" />
+                    <div class="citizen-content">
+                        @RenderBody()
+                    </div>
+                </div>
+            }
+            else if (ViewData["ShowCitizenSidebar"] is true)
             {
                 <div class="citizen-shell">
                     <partial name="_CitizenSidebar" />
