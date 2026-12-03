@@ -27,7 +27,7 @@
                 <dt>Father's name</dt><dd>@application.FatherFullName</dd>
                 <dt>Mother's name</dt><dd>@application.MotherFullName</dd>
                 <dt>Municipality and ward</dt><dd>@application.Municipality, Ward @application.WardNumber</dd>
-                <dt>Registration date</dt><dd>@(application.SubmittedAtUtc ?? application.CreatedAtUtc).ToLocalTime().ToString("d MMMM yyyy")</dd>
+                <dt>Registration date</dt><dd>@((application.SubmittedAtUtc ?? application.CreatedAtUtc).ToLocalTime().ToString("d MMMM yyyy"))</dd>
                 <dt>Issuance date</dt><dd>@Model.IssuedAtUtc.ToLocalTime().ToString("d MMMM yyyy")</dd>
                 <dt>Issuing authority</dt><dd>@Model.IssuingAuthorityDesignation</dd>
             </dl>

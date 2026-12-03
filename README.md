@@ -4,11 +4,38 @@ Janma Sewa is an educational college project that demonstrates the foundation of
 
 > **Demo only:** This project is not an actual government service, is not affiliated with any government body, and does not accept official applications or issue official certificates. Its application review, certificate issuance, and verification are simulated using local project data. Do not enter real personal information.
 
+## Problem statement
+
+Birth registration is an important public service, but paper-based processes can require multiple visits and make it difficult for applicants to understand an application’s progress. This college project models how an online portal might organize a citizen application and a ward-level review workflow. It does not connect to a real municipality or replace any official process.
+
+## Objectives
+
+- Demonstrate a citizen-facing online application and tracking journey.
+- Demonstrate server-side review, correction, approval, rejection, and certificate workflows.
+- Use ASP.NET Core MVC, Identity, EF Core, and SQLite in a single beginner-friendly application.
+- Apply basic ownership checks, role authorization, validation, and private document handling.
+- Provide clear educational disclaimers throughout the experience.
+
+## Scope and features
+
+Included: citizen accounts, role-based dashboards, fictional application submission and tracking, private sample-document uploads, in-app notifications, ward-scoped review, administrator role management, demo certificate PDFs, and public certificate verification.
+
+Excluded: real government integrations, legal registration, real identity documents, payment, email/SMS delivery, production-grade operational monitoring, and legally valid certificates.
+
+## Feature summary
+
+- Citizens register, log in, submit fictional applications, view their own records, track status, respond to correction requests, and download issued demo certificates.
+- WardOfficials review applications assigned to their municipality and ward, record notes, request corrections, approve or reject applications, and issue/revoke demo certificates.
+- Administrators view overall statistics and assign account roles and ward assignments.
+- Public visitors can verify a demo certificate by number; the result displays only limited, non-document information.
+
 ## Technology
 
 - C# and ASP.NET Core MVC on .NET 10
 - Razor views and Bootstrap 5 (included locally in `wwwroot/lib`)
 - Entity Framework Core 10 with SQLite
+- ASP.NET Core Identity for password hashing, authentication, and roles
+- QuestPDF and QRCoder for demo certificate PDFs and QR codes
 
 ## Project structure
 
@@ -50,6 +77,20 @@ dotnet ef database update
 
 `AllowedHosts` is restricted to local development hostnames by default. When hosting the demo under a different hostname, configure it to the exact host name you control; avoid using `*` for a public deployment.
 
+### Main database entities
+
+| Entity/table | Purpose and relationship |
+|---|---|
+| `AspNetUsers`, `AspNetRoles`, and related Identity tables | Accounts, password hashes, role membership, and Identity claims/tokens. `ApplicationUser` extends the Identity user with project profile and ward-assignment data. |
+| `BirthApplications` | One citizen-owned application, including child, parent, applicant, ward, status, and approval/issuance metadata. |
+| `UploadedDocuments` | Application-linked file metadata and a random stored filename; file bytes remain outside the public web root. |
+| `ApplicationStatusHistory` | Append-only workflow events with previous/current status, actor, time, and optional note. |
+| `ApplicationReviewNotes` | Internal notes associated with a ward review and official account. |
+| `CitizenNotifications` | In-app notifications for the owning citizen, optionally linked to an application. |
+| `Certificates` | Optional one-to-one certificate record for an application, with issuer, status, and revocation details. |
+
+`ApplicationDbContext` configures the relationships and unique indexes. The application reference and certificate number are unique; one application cannot have more than one certificate.
+
 ### Authentication, authorization, and roles
 
 ASP.NET Core Identity handles password hashing, user storage, sign-in cookies, account lockout, and role membership. Authentication identifies a signed-in user. Authorization checks their roles on the server using `[Authorize(Roles = ...)]`; hiding or showing navigation links is only a usability choice and does not provide access control.
@@ -65,6 +106,17 @@ The citizen dashboard counts applications from SQLite. The applications list sup
 The form uses server-side required-field, email, phone, enum, ward number, and future birth-date validation. Optional uploads are limited to PDF/JPG/JPEG/PNG signatures, 5 MB per file, 20 MB total, and five additional files. Stored filenames are random server-generated values; the original upload name is not saved. Private files are placed under ignored `App_Data/PrivateUploads`, never beneath `wwwroot`. Demo account and application data are stored locally in SQLite. Do not use real identity or birth documents.
 
 Ward officials can add private internal review notes and view or download supporting documents only through authenticated, ward-scoped controller actions. Administrators can manage certificates across all wards; WardOfficials are limited to their assigned municipality and ward. Only approved applications can receive one certificate; issuance records the official designation and time, and notifies the citizen. An authorized official can revoke it with a required reason. The verification page reports valid, not found, or revoked records. PDF certificates prominently state `DEMO CERTIFICATE - EDUCATIONAL PROJECT - NOT A LEGAL DOCUMENT`, use no government seals or signatures, and contain a QR code with only the verification URL and certificate number. In-app notifications are stored in SQLite and can be marked as read; status and certificate events create notifications. No email or SMS is sent.
+
+### Demonstration workflow
+
+1. A Citizen submits a fictional application and receives a local reference number.
+2. A WardOfficial assigned to the matching municipality and ward starts review.
+3. The official can request corrections, approve, or reject with a required reason where applicable.
+4. A citizen resubmission returns to review. Each status transition is recorded in history and may create an in-app notification.
+5. An approved application may receive one demo certificate. An authorized official can revoke it with a reason.
+6. The citizen can download the PDF, and anyone can check its demo status using the certificate number or QR verification URL.
+
+This workflow records project data only; it is not a real registration.
 
 QuestPDF targets .NET 6 and later, including this project's .NET 10 target. This demo configures its Community license. Before using QuestPDF in another context, review its current [license terms](https://www.questpdf.com/license/guide): the free Community license is limited to eligible individuals, non-profits, open-source projects, and organizations under the published annual gross-revenue threshold; commercial licensing may be required otherwise. QRCoder is MIT-licensed and its PNG renderer works cross-platform.
 
@@ -95,3 +147,24 @@ dotnet user-secrets set "SomeService:ApiKey" "your-local-value"
 Replace the example key with a setting your local development code actually needs. User Secrets are stored outside the project directory and are loaded automatically in the Development environment after initialization. For deployment, provide secrets through environment variables (for example, `ConnectionStrings__DefaultConnection`) or a managed secret store, never through committed files.
 
 SQLite databases, uploads, and generated certificates are local/runtime data, not source. Keep private documents and generated files outside `wwwroot` so static-file hosting cannot serve them. Never use real citizen information in demonstrations.
+
+## Screenshots
+
+No screenshots are currently committed. Add manually captured, fictional-data screenshots under a project documentation folder before a presentation. Do not include account credentials, real personal information, or real identity documents.
+
+## Limitations
+
+- SQLite and uploaded files are local to the running environment; there is no cloud deployment or municipality connection.
+- Password reset is explanatory only because an email sender is not configured. Notifications are in-app only.
+- Camera-based QR scanning depends on browser support, camera permission, and a secure context; manual certificate-number verification is available.
+- The project is an educational simulation. Sample ward assignments, entered municipality/ward values, and uploaded files are not independently verified.
+- No dedicated automated test project is included; the testing documented for this project used the local application, browser workflows, build commands, and an isolated SQLite database.
+- Review QuestPDF Community license eligibility before using the package outside this educational context.
+
+## Future enhancements
+
+- Add automated unit and integration tests for ownership, role restrictions, validation, and workflow transitions.
+- Add configurable email delivery and account recovery.
+- Improve observability, deployment configuration, backups, and operational security for a production-like environment.
+- Add accessibility and cross-browser testing, localized Nepali content, and optional supported camera scanning.
+- Replace the demonstration municipality/ward model with verified authoritative data only if a real, authorized integration is ever approved.

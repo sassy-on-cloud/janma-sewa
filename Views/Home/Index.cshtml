@@ -5,7 +5,7 @@
 <div class="demo-strip">
     <div class="container-xl d-flex align-items-center gap-2 py-2">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-        <span><strong>Educational demo:</strong> Fictional submissions are stored locally only. This is not an official government service and no official certificates are issued.</span>
+        <span><strong>Educational demo:</strong> Fictional applications and demo certificates are stored locally. This is not an official government service, and demo records have no legal effect.</span>
     </div>
 </div>
 
@@ -22,7 +22,7 @@
                     <a class="btn btn-primary btn-lg" asp-controller="BirthApplications" asp-action="Create">
                         <i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>Apply for Birth Registration
                     </a>
-                    <a class="btn btn-outline-primary btn-lg" asp-controller="BirthApplications" asp-action="Index">
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="BirthApplications" asp-action="Track">
                         <i class="bi bi-search me-2" aria-hidden="true"></i>Track Application
                     </a>
                 </div>
@@ -45,11 +45,11 @@
                     </div>
                     <div class="service-summary-row">
                         <span class="summary-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
-                        <div><strong>Clear process guidance</strong><span>Understand each planned step</span></div>
+                        <div><strong>Clear process guidance</strong><span>Follow each step of the demo workflow</span></div>
                     </div>
                     <div class="service-summary-row">
                         <span class="summary-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
-                        <div><strong>Ward office workflow</strong><span>Concept for a local service desk</span></div>
+                        <div><strong>Ward office workflow</strong><span>Review fictional applications by ward</span></div>
                     </div>
                 </div>
             </div>
@@ -72,7 +72,7 @@
                 <a class="service-card" asp-controller="Home" asp-action="Services" asp-fragment="online-birth-registration">
                     <span class="card-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
                     <h3 class="h5 mt-4">Online Birth Registration</h3>
-                    <p class="text-secondary mb-3">Learn about the proposed application process and its requirements.</p>
+                    <p class="text-secondary mb-3">Submit fictional birth details and optional supporting documents to the local demo.</p>
                     <span class="card-link">Service information <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                 </a>
             </div>
@@ -80,7 +80,7 @@
                 <a class="service-card" asp-controller="Home" asp-action="Services" asp-fragment="application-tracking">
                     <span class="card-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span>
                     <h3 class="h5 mt-4">Application Tracking</h3>
-                    <p class="text-secondary mb-3">See how application status updates could be presented.</p>
+                    <p class="text-secondary mb-3">Track your own demo applications and review their status history.</p>
                     <span class="card-link">Service information <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                 </a>
             </div>
@@ -88,7 +88,7 @@
                 <a class="service-card" asp-controller="Home" asp-action="Services" asp-fragment="certificate-verification">
                     <span class="card-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
                     <h3 class="h5 mt-4">Certificate Verification</h3>
-                    <p class="text-secondary mb-3">Review the planned concept for validating issued certificates.</p>
+                    <p class="text-secondary mb-3">Check a demo certificate by number or scan its QR code.</p>
                     <span class="card-link">Service information <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                 </a>
             </div>
@@ -96,7 +96,7 @@
                 <a class="service-card" asp-controller="Home" asp-action="Services" asp-fragment="digital-certificate">
                     <span class="card-icon"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span>
                     <h3 class="h5 mt-4">Digital Certificate</h3>
-                    <p class="text-secondary mb-3">Understand the intended certificate delivery experience.</p>
+                    <p class="text-secondary mb-3">Approved demo applications can receive a downloadable PDF certificate.</p>
                     <span class="card-link">Service information <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                 </a>
             </div>
@@ -133,7 +133,7 @@
                     <span class="process-number">03</span>
                     <span class="process-icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
                     <h3 class="h6 mt-3">Official Approval</h3>
-                    <p class="small text-secondary mb-0">The demo workflow records a decision.</p>
+                    <p class="small text-secondary mb-0">The demo workflow records an approval or rejection decision.</p>
                 </article>
             </div>
             <div class="col-6 col-lg-3">
