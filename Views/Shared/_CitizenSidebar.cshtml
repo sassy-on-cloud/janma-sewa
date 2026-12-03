@@ -23,6 +23,10 @@
            asp-controller="BirthApplications" asp-action="Index">
             <i class="bi bi-folder2-open" aria-hidden="true"></i><span>My Applications</span>
         </a>
+        <a class="citizen-sidebar-link @(controller == "Certificates" ? "is-active" : "")"
+           asp-controller="Certificates" asp-action="Mine">
+            <i class="bi bi-patch-check" aria-hidden="true"></i><span>My Certificates</span>
+        </a>
         <a class="citizen-sidebar-link @(controller == "BirthApplications" && action == "Track" ? "is-active" : "")"
            asp-controller="BirthApplications" asp-action="Track">
             <i class="bi bi-search" aria-hidden="true"></i><span>Track Application</span>

@@ -44,6 +44,15 @@ public class CitizenNotificationService(ApplicationDbContext dbContext)
             "A certificate has been issued for your application.");
     }
 
+    public void AddCertificateRevokedNotification(BirthApplication application)
+    {
+        Add(
+            application,
+            CitizenNotificationType.CertificateRevoked,
+            "Certificate revoked",
+            "The demonstration certificate for your application has been revoked. Check the certificate details for the reason.");
+    }
+
     private void Add(
         BirthApplication application,
         CitizenNotificationType type,

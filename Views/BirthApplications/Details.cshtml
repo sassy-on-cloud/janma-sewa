@@ -119,12 +119,16 @@
                 </ul>
             }
         </div>
-        @if (Model.CertificateIssuedAtUtc is not null)
+        @if (Model.Certificate is not null)
         {
             <div class="content-panel mt-4">
                 <h2 class="h5">Demonstration certificate</h2>
-                <p class="mb-1">Certificate number: <strong>@Model.CertificateNumber</strong></p>
-                <p class="text-secondary mb-0">Issued @Model.CertificateIssuedAtUtc.Value.ToLocalTime().ToString("d MMM yyyy, h:mm tt"). This is an educational record, not an official certificate.</p>
+                <p class="mb-1">Certificate number: <strong>@Model.Certificate.CertificateNumber</strong></p>
+                <p class="text-secondary">Status: @Model.Certificate.Status · Issued @Model.Certificate.IssuedAtUtc.ToLocalTime().ToString("d MMM yyyy, h:mm tt"). This is an educational record, not an official certificate.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" asp-controller="Certificates" asp-action="Download" asp-route-id="@Model.Certificate.Id">Download PDF</a>
+                    <a class="btn btn-outline-primary" asp-controller="Certificates" asp-action="Details" asp-route-id="@Model.Certificate.Id">Certificate details</a>
+                </div>
             </div>
         }
         @if (Model.Status is ApplicationStatus.Draft or ApplicationStatus.CorrectionRequired)

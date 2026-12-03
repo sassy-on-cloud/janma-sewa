@@ -7,5 +7,6 @@ public enum CitizenNotificationType
     CorrectionRequested,
     ApplicationApproved,
     ApplicationRejected,
-    CertificateIssued
+    CertificateIssued,
+    CertificateRevoked
 }

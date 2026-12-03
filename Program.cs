@@ -3,6 +3,7 @@ using JanmaSewa.Models;
 using JanmaSewa.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<DocumentStorageService>();
 builder.Services.AddScoped<CitizenNotificationService>();
+builder.Services.AddScoped<CertificateDocumentService>();
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
@@ -35,6 +37,8 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero);
 
 var app = builder.Build();
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

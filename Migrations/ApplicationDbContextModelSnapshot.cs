@@ -305,6 +305,61 @@ namespace JanmaSewa.Migrations
                     b.ToTable("BirthApplications");
                 });
 
+            modelBuilder.Entity("JanmaSewa.Models.Certificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("BirthApplicationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CertificateNumber")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("IssuedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IssuedByUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IssuingAuthorityDesignation")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RevokedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BirthApplicationId")
+                        .IsUnique();
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique();
+
+                    b.HasIndex("IssuedByUserId");
+
+                    b.HasIndex("RevokedByUserId");
+
+                    b.ToTable("Certificates");
+                });
+
             modelBuilder.Entity("JanmaSewa.Models.CitizenNotification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -572,6 +627,32 @@ namespace JanmaSewa.Migrations
                     b.Navigation("Citizen");
                 });
 
+            modelBuilder.Entity("JanmaSewa.Models.Certificate", b =>
+                {
+                    b.HasOne("JanmaSewa.Models.BirthApplication", "BirthApplication")
+                        .WithOne("Certificate")
+                        .HasForeignKey("JanmaSewa.Models.Certificate", "BirthApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JanmaSewa.Models.ApplicationUser", "IssuedByUser")
+                        .WithMany()
+                        .HasForeignKey("IssuedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JanmaSewa.Models.ApplicationUser", "RevokedByUser")
+                        .WithMany()
+                        .HasForeignKey("RevokedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BirthApplication");
+
+                    b.Navigation("IssuedByUser");
+
+                    b.Navigation("RevokedByUser");
+                });
+
             modelBuilder.Entity("JanmaSewa.Models.CitizenNotification", b =>
                 {
                     b.HasOne("JanmaSewa.Models.BirthApplication", "BirthApplication")
@@ -662,6 +743,8 @@ namespace JanmaSewa.Migrations
 
             modelBuilder.Entity("JanmaSewa.Models.BirthApplication", b =>
                 {
+                    b.Navigation("Certificate");
+
                     b.Navigation("ReviewNotes");
 
                     b.Navigation("StatusHistory");

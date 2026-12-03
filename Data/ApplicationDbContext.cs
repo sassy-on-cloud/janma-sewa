@@ -21,6 +21,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ApplicationReviewNote> ApplicationReviewNotes => Set<ApplicationReviewNote>();
 
+    public DbSet<Certificate> Certificates => Set<Certificate>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -87,6 +89,36 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(note => note.OfficialUser)
             .WithMany()
             .HasForeignKey(note => note.OfficialUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Certificate>()
+            .HasIndex(certificate => certificate.CertificateNumber)
+            .IsUnique();
+
+        builder.Entity<Certificate>()
+            .HasIndex(certificate => certificate.BirthApplicationId)
+            .IsUnique();
+
+        builder.Entity<Certificate>()
+            .Property(certificate => certificate.Status)
+            .IsConcurrencyToken();
+
+        builder.Entity<Certificate>()
+            .HasOne(certificate => certificate.BirthApplication)
+            .WithOne(application => application.Certificate)
+            .HasForeignKey<Certificate>(certificate => certificate.BirthApplicationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Certificate>()
+            .HasOne(certificate => certificate.IssuedByUser)
+            .WithMany()
+            .HasForeignKey(certificate => certificate.IssuedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Certificate>()
+            .HasOne(certificate => certificate.RevokedByUser)
+            .WithMany()
+            .HasForeignKey(certificate => certificate.RevokedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<CitizenNotification>()

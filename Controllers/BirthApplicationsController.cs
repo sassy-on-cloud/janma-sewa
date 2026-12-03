@@ -335,7 +335,11 @@ public class BirthApplicationsController(
     public async Task<IActionResult> Details(Guid id)
     {
         SetCitizenArea();
-        var application = await GetOwnedApplicationAsync(id, includeDocuments: true, includeHistory: true);
+        var application = await GetOwnedApplicationAsync(
+            id,
+            includeDocuments: true,
+            includeHistory: true,
+            includeCertificate: true);
         return application is null ? NotFound() : View(application);
     }
 
@@ -368,7 +372,8 @@ public class BirthApplicationsController(
     private async Task<BirthApplication?> GetOwnedApplicationAsync(
         Guid id,
         bool includeDocuments = false,
-        bool includeHistory = false)
+        bool includeHistory = false,
+        bool includeCertificate = false)
     {
         IQueryable<BirthApplication> query = dbContext.BirthApplications
             .Where(application => application.Id == id && application.CitizenId == GetCitizenId());
@@ -381,6 +386,11 @@ public class BirthApplicationsController(
         if (includeHistory)
         {
             query = query.Include(application => application.StatusHistory);
+        }
+
+        if (includeCertificate)
+        {
+            query = query.Include(application => application.Certificate);
         }
 
         return await query.SingleOrDefaultAsync();

@@ -219,6 +219,7 @@ public class WardOfficialController(
             includeDocuments: true,
             includeHistory: true,
             includeReviewNotes: true,
+            includeCertificate: true,
             cancellationToken);
         if (application is null)
         {
@@ -319,47 +320,6 @@ public class WardOfficialController(
         });
         await dbContext.SaveChangesAsync(cancellationToken);
         TempData["Success"] = "The internal review note was saved.";
-        return RedirectToAction(nameof(Review), new { id });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> IssueCertificate(Guid id, CancellationToken cancellationToken)
-    {
-        var application = await GetAssignedApplicationAsync(id);
-        if (application is null)
-        {
-            return NotFound();
-        }
-
-        if (application.Status != ApplicationStatus.Approved)
-        {
-            TempData["Error"] = "A certificate can only be issued for an approved application.";
-            return RedirectToAction(nameof(Review), new { id });
-        }
-
-        if (application.CertificateIssuedAtUtc.HasValue)
-        {
-            TempData["Error"] = "A certificate has already been issued for this application.";
-            return RedirectToAction(nameof(Review), new { id });
-        }
-
-        var now = DateTime.UtcNow;
-        application.CertificateNumber = $"JSC-{now:yyyyMMdd}-{Guid.NewGuid():N}".ToUpperInvariant();
-        application.CertificateIssuedAtUtc = now;
-        application.CertificateIssuedByUserId = GetOfficialId();
-        notificationService.AddCertificateIssuedNotification(application);
-        try
-        {
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            TempData["Error"] = "This application was updated by another request. Reload before issuing a certificate.";
-            return RedirectToAction(nameof(Review), new { id });
-        }
-
-        TempData["Success"] = "The demonstration certificate was issued.";
         return RedirectToAction(nameof(Review), new { id });
     }
 
@@ -478,6 +438,7 @@ public class WardOfficialController(
         bool includeDocuments = false,
         bool includeHistory = false,
         bool includeReviewNotes = false,
+        bool includeCertificate = false,
         CancellationToken cancellationToken = default)
     {
         var official = await GetOfficialAsync();
@@ -510,6 +471,12 @@ public class WardOfficialController(
         {
             query = query.Include(application => application.ReviewNotes)
                 .ThenInclude(note => note.OfficialUser);
+        }
+
+        if (includeCertificate)
+        {
+            query = query.Include(application => application.Certificate)
+                .ThenInclude(certificate => certificate!.IssuedByUser);
         }
 
         return await query.AsSplitQuery().SingleOrDefaultAsync(        cancellationToken: cancellationToken);

@@ -13,6 +13,10 @@
            asp-controller="WardOfficial" asp-action="Applications">
             <i class="bi bi-inboxes" aria-hidden="true"></i><span>Application queue</span>
         </a>
+        <a class="citizen-sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Certificates" ? "is-active" : "")"
+           asp-controller="Certificates" asp-action="Manage">
+            <i class="bi bi-patch-check" aria-hidden="true"></i><span>Certificates</span>
+        </a>
     </nav>
     <form asp-controller="Account" asp-action="Logout" method="post" class="citizen-sidebar-logout">
         <button type="submit" class="citizen-sidebar-link">

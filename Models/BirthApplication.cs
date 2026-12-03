@@ -115,4 +115,6 @@ public class BirthApplication
     public ICollection<ApplicationStatusHistory> StatusHistory { get; set; } = new List<ApplicationStatusHistory>();
 
     public ICollection<ApplicationReviewNote> ReviewNotes { get; set; } = new List<ApplicationReviewNote>();
+
+    public Certificate? Certificate { get; set; }
 }
