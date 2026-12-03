@@ -17,7 +17,7 @@
                     <li class="nav-item"><a class="nav-link @(currentAction == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services">Services</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="HowItWorks">How It Works</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Services" asp-fragment="application-tracking">Track Application</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="BirthApplications" asp-action="Track">Track Application</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Certificates" asp-action="Verify">Verify Certificate</a></li>
                     @if (User.Identity?.IsAuthenticated == true)
                     {

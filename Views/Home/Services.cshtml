@@ -6,7 +6,7 @@
     <div class="container-xl py-5">
         <span class="section-kicker">CITIZEN SERVICES</span>
         <h1 class="page-title mt-2">Birth registration services</h1>
-        <p class="page-lead mb-0">Explore the planned service areas. These informational descriptions are not live government services.</p>
+        <p class="page-lead mb-0">Explore the interactive demonstration features. They use local project data and are not government services.</p>
     </div>
 </section>
 <section class="section-space">
@@ -16,19 +16,21 @@
             <div class="col-md-6">
                 <article class="service-detail-card" id="online-birth-registration">
                     <span class="card-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
-                    <span class="availability-label">PLANNED SERVICE</span>
+                    <span class="availability-label">DEMO FORM</span>
                     <h2 class="h4 mt-3">Online Birth Registration</h2>
                     <p class="text-secondary">The demo form saves fictional birth details and optional supporting documents to a local database for coursework demonstration.</p>
-                    <p class="small text-secondary mb-0">This does not register a birth with any authority. Confirm actual requirements with the relevant ward office.</p>
+                    <p class="small text-secondary">This does not register a birth with any authority. Confirm actual requirements with the relevant ward office.</p>
+                    <a class="btn btn-outline-primary" asp-controller="BirthApplications" asp-action="Create">Open demo application</a>
                 </article>
             </div>
             <div class="col-md-6">
                 <article class="service-detail-card" id="application-tracking">
                     <span class="card-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span>
-                    <span class="availability-label">PLANNED SERVICE</span>
+                    <span class="availability-label">DEMO TRACKING</span>
                     <h2 class="h4 mt-3">Application Tracking</h2>
                     <p class="text-secondary">Signed-in Citizens can view only their own demo records and their current demonstration status.</p>
-                    <p class="small text-secondary mb-0">There is no official review or municipal tracking service in this project.</p>
+                    <p class="small text-secondary">Application status and review are simulated locally. They are not official municipal records.</p>
+                    <a class="btn btn-outline-primary" asp-controller="BirthApplications" asp-action="Track">Track a demo application</a>
                 </article>
             </div>
             <div class="col-md-6">

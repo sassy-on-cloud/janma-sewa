@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace JanmaSewa.Controllers;
 
 [Authorize(Roles = RoleNames.Administrator)]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class AdministratorController(
     UserManager<ApplicationUser> userManager,
     ApplicationDbContext dbContext) : Controller

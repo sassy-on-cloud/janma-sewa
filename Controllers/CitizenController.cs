@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace JanmaSewa.Controllers;
 
 [Authorize(Roles = RoleNames.Citizen)]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class CitizenController(
     ApplicationDbContext dbContext,
     UserManager<ApplicationUser> userManager) : Controller

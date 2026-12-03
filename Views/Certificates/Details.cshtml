@@ -1,0 +1,55 @@
+@model Certificate
+@{
+    ViewData["Title"] = "Certificate details";
+    var application = Model.BirthApplication;
+}
+
+<section class="page-hero">
+    <div class="container-xl py-4">
+        <span class="section-kicker">CERTIFICATE DETAILS</span>
+        <h1 class="page-title mt-2">Demonstration certificate</h1>
+        <p class="page-lead mb-0">This record is for education only and is not an official certificate.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note"><strong>DEMO CERTIFICATE - EDUCATIONAL PROJECT - NOT A LEGAL DOCUMENT</strong></div>
+        <div class="content-panel">
+            <div class="application-details-heading">
+                <div><span class="section-kicker">CERTIFICATE NUMBER</span><h2 class="h4 mt-1">@Model.CertificateNumber</h2></div>
+                <span class="badge @(Model.Status == CertificateStatus.Valid ? "text-bg-success" : "text-bg-danger")">@Model.Status</span>
+            </div>
+            <dl class="review-grid mt-4">
+                <dt>Child's full name</dt><dd>@application.ChildFullName</dd>
+                <dt>Date of birth</dt><dd>@application.DateOfBirth.ToString("d MMMM yyyy")</dd>
+                <dt>Gender</dt><dd>@application.Gender</dd>
+                <dt>Place of birth</dt><dd>@application.PlaceOfBirth</dd>
+                <dt>Father's name</dt><dd>@application.FatherFullName</dd>
+                <dt>Mother's name</dt><dd>@application.MotherFullName</dd>
+                <dt>Municipality and ward</dt><dd>@application.Municipality, Ward @application.WardNumber</dd>
+                <dt>Registration date</dt><dd>@(application.SubmittedAtUtc ?? application.CreatedAtUtc).ToLocalTime().ToString("d MMMM yyyy")</dd>
+                <dt>Issuance date</dt><dd>@Model.IssuedAtUtc.ToLocalTime().ToString("d MMMM yyyy")</dd>
+                <dt>Issuing authority</dt><dd>@Model.IssuingAuthorityDesignation</dd>
+            </dl>
+            @if (Model.Status == CertificateStatus.Revoked)
+            {
+                <div class="alert alert-danger mt-3" role="alert">
+                    <strong>Revoked</strong> on @Model.RevokedAtUtc?.ToLocalTime().ToString("d MMM yyyy, h:mm tt").
+                    <p class="mb-0 mt-1">Reason: @Model.RevocationReason</p>
+                </div>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a class="btn btn-primary" asp-action="Download" asp-route-id="@Model.Id">Download PDF</a>
+                <a class="btn btn-outline-secondary" asp-action="Verify" asp-route-certificateNumber="@Model.CertificateNumber">Public verification</a>
+                @if (User.IsInRole(RoleNames.Citizen))
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Mine">Back to my certificates</a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Manage">Back to certificate management</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

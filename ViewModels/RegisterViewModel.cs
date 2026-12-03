@@ -16,6 +16,7 @@ public class RegisterViewModel
 
     [Required]
     [Phone]
+    [StringLength(30)]
     [Display(Name = "Phone number")]
     public string PhoneNumber { get; set; } = string.Empty;
 

@@ -1,0 +1,107 @@
+@model CertificateManagementViewModel
+@{
+    ViewData["Title"] = "Certificate management";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-4">
+        <span class="section-kicker">CERTIFICATE MANAGEMENT</span>
+        <h1 class="page-title mt-2">Demonstration certificates</h1>
+        <p class="page-lead mb-0">
+            @(Model.IsAdministrator ? "Administrator access" : $"{Model.Municipality} · Ward {Model.WardNumber}")
+        </p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success" role="status">@success</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        <div class="alert alert-warning" role="note">These certificates are educational demo records. They are not official documents and must not contain real citizen data.</div>
+
+        <section class="content-panel mb-4" aria-labelledby="approved-applications-title">
+            <h2 class="h5" id="approved-applications-title">Approved applications ready for issuance</h2>
+            @if (Model.ApprovedApplications.Count == 0)
+            {
+                <p class="text-secondary mb-0">No approved applications are waiting for certificate issuance.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Application</th><th scope="col">Child</th><th scope="col">Municipality / ward</th><th scope="col">Approved</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var application in Model.ApprovedApplications)
+                            {
+                                <tr>
+                                    <td class="application-reference-cell">@application.ApplicationNumber</td>
+                                    <td>@application.ChildName</td>
+                                    <td>@application.Municipality, Ward @application.WardNumber</td>
+                                    <td>@application.ApprovedAtUtc?.ToLocalTime().ToString("d MMM yyyy")</td>
+                                    <td>
+                                        <form asp-action="Issue" method="post">
+                                            <input type="hidden" name="id" value="@application.Id" />
+                                            <button class="btn btn-sm btn-primary" type="submit">Issue demo certificate</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="content-panel" aria-labelledby="issued-certificates-title">
+            <h2 class="h5" id="issued-certificates-title">Issued certificates</h2>
+            @if (Model.Certificates.Count == 0)
+            {
+                <p class="text-secondary mb-0">No certificates have been issued in this view.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Certificate number</th><th scope="col">Child</th><th scope="col">Municipality / ward</th><th scope="col">Issued</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var certificate in Model.Certificates)
+                            {
+                                <tr>
+                                    <td class="application-reference-cell">@certificate.CertificateNumber</td>
+                                    <td>@certificate.ChildName</td>
+                                    <td>@certificate.Municipality, Ward @certificate.WardNumber</td>
+                                    <td>@certificate.IssuedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                    <td><span class="badge @(certificate.Status == CertificateStatus.Valid ? "text-bg-success" : "text-bg-danger")">@certificate.Status</span></td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@certificate.Id">Details</a>
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="Download" asp-route-id="@certificate.Id">PDF</a>
+                                            @if (certificate.Status == CertificateStatus.Valid)
+                                            {
+                                                <form asp-action="Revoke" method="post" class="d-flex flex-wrap gap-2">
+                                                    <input type="hidden" name="id" value="@certificate.Id" />
+                                                    <label class="visually-hidden" for="revoke-@certificate.Id">Revocation reason</label>
+                                                    <input class="form-control form-control-sm" id="revoke-@certificate.Id" name="reason" maxlength="300" required placeholder="Reason required" />
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Revoke</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</section>

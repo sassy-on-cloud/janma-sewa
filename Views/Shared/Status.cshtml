@@ -1,0 +1,16 @@
+@model StatusCodeViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="auth-section">
+    <div class="container-xl py-5">
+        <div class="auth-card auth-card-narrow text-center">
+            <span class="card-icon"><i class="bi bi-info-circle" aria-hidden="true"></i></span>
+            <span class="section-kicker d-block mt-3">ERROR @Model.StatusCode</span>
+            <h1 class="h2 mt-2">@Model.Title</h1>
+            <p class="text-secondary">@Model.Message</p>
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Return to home</a>
+        </div>
+    </div>
+</section>

@@ -2,7 +2,7 @@
 
 Janma Sewa is an educational college project that demonstrates the foundation of an online birth registration and certificate management portal for a Nepal municipality or ward.
 
-> **Demo only:** This project is not an actual government service, is not affiliated with any government body, and does not accept official applications or issue official certificates. Submitted demo records are stored locally. Do not enter real personal information.
+> **Demo only:** This project is not an actual government service, is not affiliated with any government body, and does not accept official applications or issue official certificates. Its application review, certificate issuance, and verification are simulated using local project data. Do not enter real personal information.
 
 ## Technology
 
@@ -21,7 +21,7 @@ Janma Sewa is an educational college project that demonstrates the foundation of
 - `ViewModels` - Validated account/application input and citizen, administrator, and ward dashboard/list data.
 - `wwwroot/css`, `wwwroot/js`, `wwwroot/images` - Static assets.
 
-Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Citizens can submit, track, and edit eligible demonstration applications. Ward officials can review applications assigned to their municipality and ward. Administrators can view overall statistics and manage account roles and ward assignments.
+Citizen registration and login use ASP.NET Core Identity with role-based access for Citizen, WardOfficial, and Administrator. Citizens can submit, track, and edit eligible demonstration applications. Ward officials can review applications assigned to their municipality and ward. Administrators can view overall statistics and manage account roles and ward assignments. These actions simulate a workflow only; they do not create official records or decisions.
 
 The Administrator dashboard reports database-driven application and certificate counts with status and monthly charts. Ward officials use a searchable, sortable, date-filterable, paginated queue for their assigned ward. Approved applications can receive one demonstration certificate record and downloadable A4 PDF with a QR code pointing to the public demo verification page. Public verification discloses only the child's first name, registration date, municipality/ward, certificate number, and current status; citizenship data and uploaded documents are never included.
 
@@ -47,6 +47,8 @@ The SQLite connection string in `appsettings.json` uses the local database file 
 dotnet ef migrations add DescribeYourChange
 dotnet ef database update
 ```
+
+`AllowedHosts` is restricted to local development hostnames by default. When hosting the demo under a different hostname, configure it to the exact host name you control; avoid using `*` for a public deployment.
 
 ### Authentication, authorization, and roles
 

@@ -55,6 +55,8 @@ generated-certificates/
 **/generated-certificates/
 certificates/
 **/certificates/
+!Views/Certificates/
+!Views/Certificates/**
 *.certificate.pdf
 *.generated-certificate.pdf
 

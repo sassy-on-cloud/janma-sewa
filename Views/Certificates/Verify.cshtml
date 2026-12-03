@@ -1,0 +1,72 @@
+@model CertificateVerificationViewModel
+@{
+    ViewData["Title"] = "Verify certificate";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-5">
+        <span class="section-kicker">PUBLIC DEMO VERIFICATION</span>
+        <h1 class="page-title mt-2">Verify a certificate</h1>
+        <p class="page-lead mb-0">Scan a certificate QR code or enter its certificate number.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note"><strong>Educational demo only:</strong> A valid result confirms only a record in this local project. It is not proof of a real birth registration.</div>
+        <div class="content-panel">
+            <form asp-action="Verify" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-8">
+                    <label class="form-label" for="certificate-number">Certificate number</label>
+                    <input class="form-control" id="certificate-number" name="certificateNumber" value="@Model.CertificateNumber" maxlength="48" autocomplete="off" />
+                </div>
+                <div class="col-12 col-md-4"><button class="btn btn-primary" type="submit">Verify certificate</button></div>
+            </form>
+
+            <div class="mt-4">
+                <button class="btn btn-outline-secondary" id="start-qr-scan" type="button">Scan QR code with camera</button>
+                <p class="small text-secondary mt-2 mb-0" id="qr-scan-status" role="status">Camera scanning requires a secure connection and a browser with built-in QR detection. You can always enter the number above.</p>
+                <div class="qr-scanner-container mt-3" id="qr-scanner-container" hidden>
+                    <video id="qr-scanner-video" class="qr-scanner-video" aria-label="Camera view for scanning a certificate QR code" playsinline></video>
+                    <button class="btn btn-sm btn-outline-secondary mt-2" id="stop-qr-scan" type="button">Stop camera</button>
+                </div>
+            </div>
+        </div>
+
+        @switch (Model.Result)
+        {
+            case CertificateVerificationResult.Valid:
+                <section class="content-panel mt-4 border-success" aria-labelledby="verification-valid-title">
+                    <h2 class="h4 text-success" id="verification-valid-title"><i class="bi bi-patch-check-fill me-2" aria-hidden="true"></i>Valid demo record</h2>
+                    <p>This certificate record exists and is currently marked valid in the demonstration database.</p>
+                    <dl class="review-grid mb-0">
+                        <dt>Certificate number</dt><dd>@Model.CertificateNumber</dd>
+                        <dt>Child's first name</dt><dd>@Model.ChildName</dd>
+                        <dt>Registration date</dt><dd>@Model.RegistrationDateUtc?.ToLocalTime().ToString("d MMM yyyy")</dd>
+                        <dt>Issuing municipality</dt><dd>@Model.Municipality, Ward @Model.WardNumber</dd>
+                        <dt>Certificate status</dt><dd>Valid demo record</dd>
+                    </dl>
+                </section>
+                break;
+            case CertificateVerificationResult.NotFound:
+                <div class="alert alert-danger mt-4" role="alert"><strong>Not found.</strong> No certificate with that number exists in this demonstration database.</div>
+                break;
+            case CertificateVerificationResult.Revoked:
+                <section class="content-panel mt-4 border-danger" role="alert" aria-labelledby="verification-revoked-title">
+                    <h2 class="h4 text-danger" id="verification-revoked-title">Revoked demo record</h2>
+                    <p>This certificate exists but has been revoked and is not valid.</p>
+                    <dl class="review-grid mb-0">
+                        <dt>Certificate number</dt><dd>@Model.CertificateNumber</dd>
+                        <dt>Child's first name</dt><dd>@Model.ChildName</dd>
+                        <dt>Registration date</dt><dd>@Model.RegistrationDateUtc?.ToLocalTime().ToString("d MMM yyyy")</dd>
+                        <dt>Issuing municipality</dt><dd>@Model.Municipality, Ward @Model.WardNumber</dd>
+                        <dt>Certificate status</dt><dd>Revoked</dd>
+                        <dt>Revoked date</dt><dd>@Model.RevokedAtUtc?.ToLocalTime().ToString("d MMM yyyy")</dd>
+                    </dl>
+                </section>
+                break;
+        }
+    </div>
+</section>
+@section Scripts {
+    <script src="~/js/certificate-verification.js" asp-append-version="true"></script>
+}

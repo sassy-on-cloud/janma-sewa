@@ -46,4 +46,22 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+
+    [HttpGet]
+    public IActionResult Status(int code)
+    {
+        var (title, message) = code switch
+        {
+            404 => ("Page not found", "The page may have moved or the address may be incorrect."),
+            403 => ("Access denied", "Your account does not have permission to access this page."),
+            _ => ("Request could not be completed", "The requested resource is not available.")
+        };
+
+        return View("Status", new StatusCodeViewModel
+        {
+            StatusCode = code,
+            Title = title,
+            Message = message
+        });
+    }
 }

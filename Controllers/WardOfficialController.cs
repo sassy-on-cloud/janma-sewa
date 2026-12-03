@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace JanmaSewa.Controllers;
 
 [Authorize(Roles = RoleNames.WardOfficial)]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class WardOfficialController(
     ApplicationDbContext dbContext,
     UserManager<ApplicationUser> userManager,

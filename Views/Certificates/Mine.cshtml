@@ -1,0 +1,48 @@
+@model List<CertificateListItemViewModel>
+@{
+    ViewData["Title"] = "My certificates";
+}
+
+<section class="page-hero">
+    <div class="container-xl py-4">
+        <span class="section-kicker">CITIZEN AREA</span>
+        <h1 class="page-title mt-2">My certificates</h1>
+        <p class="page-lead mb-0">View and download certificates issued for your applications.</p>
+    </div>
+</section>
+<section class="section-space">
+    <div class="container-xl">
+        <div class="alert alert-warning" role="note">Every certificate here is a fictional educational demo, not a legal document.</div>
+        @if (Model.Count == 0)
+        {
+            <div class="content-panel text-center py-5">
+                <h2 class="h5">No certificates yet</h2>
+                <p class="text-secondary mb-0">A certificate will appear here after an authorized official issues one for an approved application.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive content-panel">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Certificate number</th><th scope="col">Child</th><th scope="col">Municipality / ward</th><th scope="col">Issued</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var certificate in Model)
+                        {
+                            <tr>
+                                <td class="application-reference-cell">@certificate.CertificateNumber</td>
+                                <td>@certificate.ChildName</td>
+                                <td>@certificate.Municipality, Ward @certificate.WardNumber</td>
+                                <td>@certificate.IssuedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                <td><span class="badge @(certificate.Status == CertificateStatus.Valid ? "text-bg-success" : "text-bg-danger")">@certificate.Status</span></td>
+                                <td class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@certificate.Id">Details</a>
+                                    <a class="btn btn-sm btn-primary" asp-action="Download" asp-route-id="@certificate.Id">Download PDF</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
